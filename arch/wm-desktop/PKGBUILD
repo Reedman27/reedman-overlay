@@ -3,7 +3,7 @@
 pkgname=wm-desktop
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Add-ons for Window Maker: notifications, file browser, media keys, menus"
+pkgdesc="Add-ons for Window Maker: notifications, file browser, media keys, wallpapers, menus"
 arch=('x86_64')
 url="https://github.com/Reedman27/wm-desktop"
 license=('MIT')
@@ -14,15 +14,18 @@ optdepends=('wireplumber: volume keys (wpctl)'
             'playerctl: media keys for MPRIS players'
             'mpc: media keys for MPD'
             'brightnessctl: brightness keys without a udev rule'
-            'xdg-utils: default apps for the launcher keys')
+            'xdg-utils: default apps for the launcher keys'
+            'linux-wallpaperengine-git: animated Wallpaper Engine wallpapers (AUR)'
+            'xorg-xrandr: monitor list for animated wallpapers'
+            'ffmpeg: stills of video wallpapers, palettes without an X display')
 makedepends=('git' 'pkgconf')
 source=("git+https://github.com/Reedman27/wm-desktop.git")
 sha256sums=('SKIP')
 
 build() {
-	make -C wm-desktop PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=yes
+	make -C wm-desktop PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=yes
 }
 
 package() {
-	make -C wm-desktop PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=yes DESTDIR="$pkgdir" install
+	make -C wm-desktop PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=yes DESTDIR="$pkgdir" install
 }

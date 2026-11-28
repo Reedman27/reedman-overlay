@@ -7,15 +7,18 @@
 	</maintainer>
 	<longdescription>
 		Small add-ons for the Window Maker window manager, in plain C: a freedesktop
-		notification daemon, a column file browser, a menu generator, dock helpers and
+		notification daemon, a column file browser, a menu generator, dock helpers,
+		multimedia keys, Wallpaper Engine wallpapers, a palette from the wallpaper and
 		settings. Everything takes its colours, textures and fonts from the active
 		Window Maker theme. Dockapps are left alone.
 	</longdescription>
 	<use>
 		<flag name="files">Build wmfiles, the column file browser (needs Xft)</flag>
 		<flag name="mediakeys">Build wmmediakeys: volume, media, brightness and launcher keys with a themed on-screen display (needs Xft)</flag>
+		<flag name="palette">Build wmpalette: Window Maker (and optionally Alacritty) colours taken from the wallpaper, with undo</flag>
 		<flag name="notify">Build wmnotify, the notification daemon, and wmnotify-send (needs D-Bus and Xft)</flag>
-		<flag name="wraster">Use libwraster for exact gradient textures and PNG/XPM notification icons</flag>
+		<flag name="wallpaper">Build wmwallpaper: Wallpaper Engine wallpapers from Steam's folders with a themed picker (needs Xft)</flag>
+		<flag name="wraster">Use libwraster for exact gradient textures, PNG/XPM icons, wallpaper thumbnails and palette pictures</flag>
 		<flag name="xinerama">Show the wmmediakeys display on the monitor holding the pointer</flag>
 	</use>
 	<upstream>

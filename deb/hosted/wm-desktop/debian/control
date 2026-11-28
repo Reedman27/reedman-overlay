@@ -10,9 +10,9 @@ Rules-Requires-Root: no
 Package: wm-desktop
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Recommends: wmaker, playerctl, brightnessctl, xdg-utils
-Suggests: mpc, wireplumber, pulseaudio-utils, alsa-utils
-Description: Add-ons for Window Maker: notifications, file browser, media keys, menus
+Recommends: wmaker, playerctl, brightnessctl, xdg-utils, x11-xserver-utils
+Suggests: mpc, wireplumber, pulseaudio-utils, alsa-utils, ffmpeg, alacritty
+Description: Add-ons for Window Maker: notifications, file browser, media keys, wallpapers, menus
  Notification daemon, file browser and menu tools for Window Maker, themed
  from your Window Maker theme. Only one notification daemon can own
  org.freedesktop.Notifications, so stop dunst/mako first.
@@ -20,5 +20,10 @@ Description: Add-ons for Window Maker: notifications, file browser, media keys, 
  wmmediakeys handles the volume, media, brightness and launcher keys with an
  on-screen display in the same theme.
  .
- Run wm-autostart install to start wmmenud, wmnotify and wmmediakeys with
- Window Maker.
+ wmwallpaper shows the Wallpaper Engine wallpapers from your Steam Workshop
+ folders (animated with linux-wallpaperengine when it is installed, which
+ Debian does not package), and wmpalette restyles Window Maker, and optionally
+ Alacritty, from the wallpaper's colours.
+ .
+ Run wm-autostart install to start wmmenud, wmnotify and wmmediakeys and
+ restore the wallpaper with Window Maker.

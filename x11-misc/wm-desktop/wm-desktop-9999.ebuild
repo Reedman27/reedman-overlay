@@ -5,17 +5,17 @@ EAPI=8
 
 inherit git-r3 optfeature toolchain-funcs xdg
 
-DESCRIPTION="Add-ons for Window Maker: notifications, file browser, media keys, menus, themed from your wmaker theme"
+DESCRIPTION="Add-ons for Window Maker: notifications, file browser, media keys, wallpapers, menus, themed from your wmaker theme"
 HOMEPAGE="https://github.com/Reedman27/wm-desktop"
 EGIT_REPO_URI="https://github.com/Reedman27/wm-desktop.git"
 
 LICENSE="MIT"
 SLOT="0"
-IUSE="+files +mediakeys +notify +wraster +xinerama test"
+IUSE="+files +mediakeys +notify +palette +wallpaper +wraster +xinerama test"
 RESTRICT="!test? ( test )"
-# libwraster only matters to the programs that draw (wmfiles, wmnotify)
+# libwraster only matters to the programs that draw or read pictures
 REQUIRED_USE="
-	wraster? ( || ( files notify ) )
+	wraster? ( || ( files notify wallpaper palette ) )
 	xinerama? ( mediakeys )
 "
 
@@ -32,6 +32,10 @@ DEPEND="
 		sys-apps/dbus
 	)
 	mediakeys? (
+		x11-libs/libXft
+		media-libs/fontconfig
+	)
+	wallpaper? (
 		x11-libs/libXft
 		media-libs/fontconfig
 	)
@@ -57,6 +61,8 @@ src_configure() {
 		WITH_FILES=$(usex files yes no)
 		WITH_MEDIAKEYS=$(usex mediakeys yes no)
 		WITH_XINERAMA=$(usex xinerama yes no)
+		WITH_WALLPAPER=$(usex wallpaper yes no)
+		WITH_PALETTE=$(usex palette yes no)
 		WITH_NOTIFY=$(usex notify yes no)
 		WITH_WRASTER=$(usex wraster yes no)
 	)
@@ -79,7 +85,7 @@ src_install() {
 
 pkg_postinst() {
 	xdg_pkg_postinst
-	elog "To start wmmenud, wmnotify and wmmediakeys with Window Maker:  wm-autostart install"
+	elog "To start wmmenud, wmnotify, wmmediakeys and restore your wallpaper with Window Maker:  wm-autostart install"
 	elog "(it only edits its own marked block in ~/GNUstep/Library/WindowMaker/autostart)"
 	elog "Only one notification daemon can own org.freedesktop.Notifications; stop dunst/mako first."
 	if use mediakeys; then
@@ -91,5 +97,15 @@ pkg_postinst() {
 		optfeature "play/pause/next keys for MPD" media-sound/mpc
 		optfeature "brightness keys without a udev rule" app-misc/brightnessctl
 		optfeature "default browser/mail/file manager for the launcher keys" x11-misc/xdg-utils
+	fi
+	if use wallpaper; then
+		elog "wmwallpaper reads Wallpaper Engine's Steam Workshop folders; animated wallpapers need"
+		elog "linux-wallpaperengine (https://github.com/Almamu/linux-wallpaperengine, not in ::gentoo) on PATH."
+		elog "Without it wallpapers are shown as still pictures."
+		optfeature "one monitor list for the animated wallpapers" x11-apps/xrandr
+		optfeature "stills of video wallpapers and GIF previews" media-video/ffmpeg
+	fi
+	if use palette; then
+		optfeature "palettes from JPEG/PNG pictures without an X display" media-video/ffmpeg
 	fi
 }

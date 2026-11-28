@@ -17,7 +17,7 @@
 Name:           wm-desktop
 Version:        0+git%{snapdate}.%{shortcommit}
 Release:        0
-Summary:        Add-ons for Window Maker: notifications, file browser, media keys, menus
+Summary:        Add-ons for Window Maker: notifications, file browser, media keys, wallpapers, menus
 License:        MIT
 URL:            https://github.com/Reedman27/wm-desktop
 Source0:        wm-desktop-%{commit}.tar.gz
@@ -44,12 +44,16 @@ Recommends:     playerctl
 Recommends:     brightnessctl
 Recommends:     xdg-utils
 Suggests:       mpclient
+# wmwallpaper: monitor list for linux-wallpaperengine (not packaged), video stills
+Recommends:     xrandr
+Suggests:       ffmpeg
 
 %description
 Small programs that run beside stock Window Maker and add what it lacks: an application menu
 that knows Flatpak, safe launching, a freedesktop notification daemon (wmnotify), a column
-file browser (wmfiles), multimedia keys with an on-screen display (wmmediakeys), dock helpers
-and settings. Everything takes its colours, textures and
+file browser (wmfiles), multimedia keys with an on-screen display (wmmediakeys), Wallpaper Engine
+wallpapers with a picker (wmwallpaper), Window Maker colours from the wallpaper (wmpalette),
+dock helpers and settings. Everything takes its colours, textures and
 fonts from the active Window Maker theme. Nothing here patches or replaces Window Maker.
 
 %prep
@@ -60,18 +64,18 @@ make %{?_smp_mflags} \
     PREFIX=%{_prefix} \
     CFLAGS="%{optflags}" \
     LDFLAGS="%{?build_ldflags}" \
-    WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
+    WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
 
 %install
 make install \
     PREFIX=%{_prefix} DESTDIR=%{buildroot} \
     CFLAGS="%{optflags}" \
     LDFLAGS="%{?build_ldflags}" \
-    WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
+    WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
 
 %check
 %if %{with check}
-make check PREFIX=%{_prefix} WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
+make check PREFIX=%{_prefix} WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=%{?with_wraster:yes}%{!?with_wraster:no}
 %endif
 
 %files
@@ -87,10 +91,14 @@ make check PREFIX=%{_prefix} WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes W
 %{_bindir}/wmnotify
 %{_bindir}/wmnotify-send
 %{_bindir}/wmnotifyctl
+%{_bindir}/wmpalette
 %{_bindir}/wmsettings
 %{_bindir}/wmtheme
+%{_bindir}/wmwallpaper
 %{_datadir}/applications/wmfiles.desktop
 %{_datadir}/icons/hicolor/*/apps/wmfiles.*
+%{_datadir}/applications/wmwallpaper.desktop
+%{_datadir}/icons/hicolor/*/apps/wmwallpaper.*
 %{_mandir}/man1/wm*.1*
 
 %changelog

@@ -13,7 +13,8 @@ checksum="SKIP" # Replace with a pinned release archive checksum before publishi
 hostmakedepends="pkg-config"
 makedepends="libX11-devel libXft-devel libXinerama-devel fontconfig-devel dbus-devel WindowMaker-devel"
 depends="WindowMaker libX11 libXft libXinerama dbus-libs"
-# wmmediakeys uses wpctl/pactl/amixer, playerctl or mpc, and brightnessctl when installed
+# wmmediakeys uses wpctl/pactl/amixer, playerctl or mpc, and brightnessctl when installed;
+# wmwallpaper uses linux-wallpaperengine, xrandr and ffmpeg when installed
 
-make_build_args="PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WRASTER=auto"
+make_build_args="PREFIX=/usr WITH_FILES=yes WITH_NOTIFY=yes WITH_MEDIAKEYS=yes WITH_XINERAMA=yes WITH_WALLPAPER=yes WITH_PALETTE=yes WITH_WRASTER=auto"
 make_install_args="PREFIX=/usr"
