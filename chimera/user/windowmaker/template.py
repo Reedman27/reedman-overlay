@@ -51,7 +51,7 @@ def post_install(self):
     # (upstream already installs usr/share/xsessions/wmaker.desktop)
 
 
-@subpackage("windowmaker-devel")
+@subpackage("windowmaker-devel")  # noqa: F821
 def _(self):
     # headers and pkg-config files for libwraster, WINGs, WUtil and libWMaker
     return self.default_devel()

@@ -23,12 +23,14 @@ bad = 0
 
 def load(path):
     """Evaluate only the plain top-level assignments of a template (no defs, no hooks)."""
-    env = {}
+    # Use one namespace for globals and locals: f-string assignments such as
+    # source = f"{url}/archive/{_commit}.tar.gz" need to see earlier assignments.
+    env = {"__builtins__": {"list": list}}
     for node in ast.parse(path.read_text()).body:
         if isinstance(node, ast.Assign):
             code = compile(ast.Module([node], []), str(path), "exec")
             try:
-                exec(code, {"__builtins__": {"list": list}}, env)
+                exec(code, env, env)
             except Exception:
                 pass
     return env
@@ -37,6 +39,8 @@ for path in sorted((root / "chimera" / "user").glob("*/template.py")):
     if path.parent.is_symlink():
         continue
     env = load(path)
+    if env.get("broken"):
+        continue
     src, old = env.get("source"), env.get("sha256")
     if not src or not old:
         continue

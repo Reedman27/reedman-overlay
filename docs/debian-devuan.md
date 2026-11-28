@@ -19,7 +19,7 @@ minutes and storage quotas depend on the account plan.
 ./bootstrap.sh base wmaker gaming     # pick any of: base desktop wmaker gaming networking development
 ```
 
-That is the whole thing: it adds the ReedMuhn repository once, prepares Steam's requirements only if you chose `gaming`, and runs one `apt install`. Everything below is for maintainers and troubleshooting; you never need to run those scripts by hand.
+That is the whole thing: it builds the required local `.deb` files, prepares Steam's requirements only if you chose `gaming`, and installs those files. It does not add a hosted ReedMuhn APT repository. Everything below is for maintainers and troubleshooting; you never need to run those scripts by hand.
 
 
 Supported targets: Debian 13 (Trixie) and Devuan 6 (Excalibur). Packages are `amd64` or architecture-independent only.
@@ -44,7 +44,7 @@ All of these are hard `Depends:`. Each is part of the advertised selection of it
 
 ```sh
 sudo apt install build-essential dpkg-dev debhelper git pkgconf python3 curl gpg \
-  libx11-dev libxext-dev libxft-dev libfontconfig-dev libdbus-1-dev libwraster-dev
+  libx11-dev libxext-dev libxft-dev libfontconfig-dev libdbus-1-dev libwraster-dev libxinerama-dev
 scripts/build-deb.sh          # metapackages + wm-desktop + wmvol + wmmedia + equibop (verified)
 scripts/test-deb.sh           # offline tests, no root or network needed
 scripts/check-deps.sh         # on the target machine, after apt-get update

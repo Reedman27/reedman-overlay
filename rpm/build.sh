@@ -25,7 +25,7 @@ ar p "$T/SOURCES/Minecraft.deb" "$(ar t "$T/SOURCES/Minecraft.deb" | grep '^cont
 raw="$(tar -xOf "$T/control.tar" ./control 2>/dev/null || tar -xOf "$T/control.tar" control)"
 MCV="$(sed -n 's/^Version: *//p' <<<"$raw" | head -n1)"; MCV="${MCV%%[!0-9.]*}"
 for s in "$T"/SPECS/*.spec; do
-	rpmbuild -bb --define "_topdir $T" --define "pkgver $VER" --define "mcver $MCV" "$s"
+	rpmbuild -bb --define "_topdir $T" --define "pkgver $VER" --define "mcver $MCV" --define "eqver $EQV" "$s"
 done
 mkdir -p "$HERE/out"; cp "$T"/RPMS/*/*.rpm "$HERE/out/"
 ls -l "$HERE/out"/*.rpm

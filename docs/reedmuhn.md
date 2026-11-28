@@ -65,7 +65,7 @@ Install the relevant distro build tools first. All generated binaries go to `out
 
 ```sh
 sudo apt install build-essential dpkg-dev debhelper git pkgconf python3 curl libx11-dev libxext-dev libxft-dev \
-  libfontconfig-dev libdbus-1-dev libwraster-dev
+  libfontconfig-dev libdbus-1-dev libwraster-dev libxinerama-dev
 scripts/build-deb.sh
 ```
 
@@ -119,7 +119,7 @@ For Gentoo and Void it prints the corresponding native build/install steps rathe
 
 The supported release target is intentionally limited to Debian Trixie and Devuan Excalibur. The workflow builds and inspects generated DEB metapackages, then asks each target's own APT resolver to resolve the core package dependencies. `wm-desktop` is built separately from its source repository; the `reedmuhn-wmaker` metapackage depends on that standalone package. Cider and the downloaded standalone binaries remain opt-in. No other distribution should be described as tested until it has its own native build and install test.
 
-The maintainer email in `meta.json` is a reserved `.invalid` placeholder. Replace it with a real project contact before publishing packages. Sign the APT Release metadata before publishing the repository.
+The maintainer email in `meta.json` is a GitHub noreply address. Replace it with a project contact if a public support address is preferred. Sign the APT Release metadata before publishing the repository.
 
 ## Package versions
 

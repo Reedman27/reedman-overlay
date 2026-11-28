@@ -39,8 +39,8 @@ build root on first use, runs `cbuild lint`, `relink-subpkgs` and `cbuild pkg`, 
 ## Checksums
 
 The windowmaker and sxhkd archives are release tarballs; wm-desktop, wmvol, wmmedia and rustcord are
-pinned commits whose `sha256` starts as a zero placeholder. `scripts/pin-chimera.sh` replaces those, and
-`scripts/pin-chimera.sh --check` verifies all of them. `scripts/update-pins.sh` moves a pin to a newer
+pinned commits whose `sha256` starts as a zero placeholder. `scripts/pin-chimera.sh` resolves the templates'
+source expressions, replaces placeholders, and `--check` verifies each buildable source. Broken templates are skipped. `scripts/update-pins.sh` moves a pin to a newer
 commit. rustcord must be public (or archive access given a token) for the download to work.
 
 ## What is verified

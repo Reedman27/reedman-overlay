@@ -71,6 +71,21 @@ echo "Detected ${PRETTY_NAME:-$ID} -> $family"
 
 case "$family" in
   deb)
+    if has_meta cider; then
+      export BUILD_CIDER_REPO=1
+      if (( ! DRY )) && [[ ! -s "$HERE/keys/APT-GPG-KEY" ]]; then
+        echo "Cider was selected, but keys/APT-GPG-KEY is missing." >&2
+        echo "Run scripts/fetch-keys.sh, independently verify the APT key fingerprint, then retry." >&2
+        exit 1
+      fi
+    fi
+    if has_app minecraft-launcher-bin; then
+      export BUILD_MINECRAFT=1
+      if (( ! DRY )) && [[ ! "${MC_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
+        echo "Minecraft was selected. Set MC_SHA256 to an independently verified SHA-256 before building." >&2
+        exit 1
+      fi
+    fi
     if has_app rustcord; then
       echo "Rustcord has no .deb yet. Build it from source (needs Rust and the Qt6 WebEngine dev packages):" >&2
       echo "  git clone https://github.com/Reedman27/rustcord && cd rustcord && cargo build --release -p rustcord-qt" >&2
@@ -110,8 +125,10 @@ case "$family" in
     build=()
     for m in "${METAS[@]}"; do build+=("$m"); done
     has_meta wmaker && build+=(wm-desktop wmvol wmmedia)
+    has_meta desktop && ! has_app equibop-bin && build+=(equibop-bin)
     for a in "${APPS[@]}"; do build+=("$a"); done
     has_meta cider && [[ $family == opensuse ]] && build+=(cider-bin)
+    has_meta cider && [[ $family == rpm ]] && build+=(reedmuhn-cider-repo)
     if (( ! LOCAL )); then
       if (( DRY )); then echo "+ $HERE/opensuse/build.sh ${build[*]}"
       else OUT_DIR="$OUT" "$HERE/opensuse/build.sh" "${build[@]}"; fi
@@ -119,6 +136,7 @@ case "$family" in
     files=()
     for m in "${METAS[@]}"; do files+=("$(pick "reedmuhn-${m}-*.noarch.rpm")"); done
     if has_meta wmaker; then for w in wm-desktop wmvol wmmedia; do files+=("$(pick "$w-*.rpm")"); done; fi
+    has_meta desktop && ! has_app equibop-bin && files+=("$(pick 'equibop-bin-*.rpm')")
     has_meta cider && [[ $family == rpm ]] && { run "${SUDO[@]}" dnf install -y "$(pick 'reedmuhn-cider-repo-*.noarch.rpm')"; run "${SUDO[@]}" dnf makecache; }
     has_meta cider && [[ $family == opensuse ]] && files+=("$(pick 'cider-bin-*.rpm')")
     for a in "${APPS[@]}"; do files+=("$(pick "$a-*.rpm")"); done
@@ -132,6 +150,7 @@ case "$family" in
       ab=(); for m in "${METAS[@]}"; do ab+=("reedmuhn-$m"); done
       has_meta wmaker && ab+=(wm-desktop wmvol wmmedia)
       has_meta cider && ab+=(reedmuhn-cider-repo)
+      has_meta desktop && ! has_app equibop-bin && ab+=(equibop-bin)
       has_app minecraft-launcher-bin && ab+=(minecraft-launcher-bin)
       has_app equibop-bin && ab+=(equibop-bin)
       has_app rustcord && { ab+=(rustcord); run "${SUDO[@]}" pacman -S --needed base-devel git cargo pkgconf qt6-base qt6-webengine; }
@@ -139,6 +158,7 @@ case "$family" in
     fi
     files=()
     for m in "${METAS[@]}"; do files+=("$(pick "reedmuhn-${m}-*.pkg.tar.*")"); done
+    has_meta desktop && ! has_app equibop-bin && files+=("$(pick 'equibop-bin-*.pkg.tar.*')")
     if has_meta wmaker; then for w in wm-desktop wmvol-git wmmedia-git; do files+=("$(pick "$w-*.pkg.tar.*")"); done; fi
     has_meta cider && { run "${SUDO[@]}" pacman -U --needed "$(pick 'reedmuhn-cider-repo-*.pkg.tar.*')"; run "${SUDO[@]}" pacman -Syu; }
     has_app minecraft-launcher-bin && files+=("$(pick 'minecraft-launcher-bin-*.pkg.tar.*')")
@@ -169,15 +189,19 @@ case "$family" in
     printf '  sudo xbps-install --repository=%q' "$HOME/void-packages/hostdir/binpkgs"; printf ' %q' "${pkgs[@]}"; printf '\n'
     ;;
   chimera)
+    has_meta cider && { echo "Cider is marked broken on Chimera (glibc Electron binary on musl); no Cider package will be installed." >&2; exit 1; }
     for a in "${APPS[@]}"; do
       case "$a" in
         equibop-bin|minecraft-launcher-bin) echo "$a is a glibc/Electron or Java-launcher binary and is not offered on Chimera." >&2; exit 1 ;;
       esac
     done
     pk=()
-    for m in "${METAS[@]}"; do pk+=("reedmuhn-$m"); done
-    pk=("${pk[@]/reedmuhn-cider/}")
     has_meta wmaker && pk+=(windowmaker wm-desktop wmvol wmmedia sxhkd)
+    for m in "${METAS[@]}"; do
+      [[ "$m" == wmaker ]] && continue
+      pk+=("reedmuhn-$m")
+    done
+    has_meta wmaker && pk+=(reedmuhn-wmaker)
     has_app rustcord && pk+=(rustcord)
     pk=($(printf '%s\n' "${pk[@]}" | awk 'NF && !s[$0]++'))
     run "$HERE/chimera/setup.sh" "${pk[@]}"
@@ -185,6 +209,7 @@ case "$family" in
     has_meta wmaker && run "$HERE/chimera/desktop-setup.sh"
     ;;
   alpine)
-    echo "Alpine: only the generated musl metapackages are meaningful here; Window Maker, Cider and Equibop are not packaged for Alpine by this repository."
+    echo "Alpine APKBUILD recipes are experimental and bootstrap does not install them yet." >&2
+    exit 1
     ;;
 esac

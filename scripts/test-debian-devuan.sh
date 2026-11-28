@@ -13,10 +13,10 @@ docker run --rm \
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
     apt-get install -y --no-install-recommends \
-      git ca-certificates nodejs python3 curl shellcheck \
+      git ca-certificates python3 curl shellcheck \
       build-essential dpkg-dev debhelper pkgconf gpg \
       libx11-dev libxext-dev libxft-dev libfontconfig-dev \
-      libdbus-1-dev libwraster-dev
+      libdbus-1-dev libwraster-dev libxinerama-dev
     shellcheck -x -S warning \
       scripts/build-deb.sh scripts/check-deps.sh scripts/deb-common.sh \
       scripts/enable-steam-prereqs.sh scripts/update-equibop.sh \

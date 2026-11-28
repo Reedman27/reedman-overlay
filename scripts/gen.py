@@ -92,7 +92,8 @@ for meta, spec in M["metas"].items():
     if soft:
         c.append("Recommends: " + ", ".join(soft))
     # Say where each non-default dependency comes from, so `apt show` tells the truth.
-    from_repo = [d for d in hard if DEB_ORIGIN.get(d) in ("built", "upstream")]
+    from_repo = ([REPO_PKG] if "deb" in repo_fams else []) + [
+        d for d in hard if DEB_ORIGIN.get(d) in ("built", "upstream")]
     from_contrib = [d for d in hard if DEB_ORIGIN.get(d, "").startswith("contrib")]
     needs_i386 = [d for d in hard if DEB_ORIGIN.get(d) == "contrib+i386"]
     c += [f"Description: {summary}", " Metapackage: contains no files, only dependencies.",
@@ -251,6 +252,8 @@ put("MAPPING-GAPS.md", "\n".join(lines))
 import ast
 chimera_entries = []
 for template_path in sorted((ROOT / "chimera" / "user").glob("*/template.py")):
+    if template_path.parent.is_symlink():
+        continue
     tree = ast.parse(template_path.read_text(), filename=str(template_path))
     values = {}
     for node in tree.body:

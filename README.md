@@ -23,7 +23,9 @@ Combine them: `... | sh -s -- base wmaker rustcord`. Add `--dry-run` to see the 
 and run with no picks for help. Already cloned? Use `./bootstrap.sh rustcord`. To update later, run the same
 line again.
 
-Needs only `git` (plus `base-devel` on Arch, `base-cbuild-host` on Chimera). On Gentoo it prints the `emerge` line:
+The one-line installer needs `git` and `bash`. Each distro also needs its native package manager and the build
+tools required by the selected packages; this script does not install every build toolchain automatically.
+On Gentoo it prints the `emerge` line:
 `eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git`, then `emerge -aq net-im/rustcord`.
 
 ## What is where

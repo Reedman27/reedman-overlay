@@ -9,6 +9,8 @@ Recommends: cider
 Description: ReedMuhn Cider: Apple Music client
  Metapackage: contains no files, only dependencies.
  .
- Every dependency comes from the Debian archive.
+ Every dependency comes from the Debian archive, except as noted below.
+ .
+ Built by this repository (scripts/build-deb.sh): reedmuhn-cider-repo.
  .
  Cider is recommended from its upstream repository when available.

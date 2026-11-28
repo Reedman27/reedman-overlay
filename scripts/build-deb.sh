@@ -127,12 +127,12 @@ fi
 if [[ "${BUILD_MINECRAFT:-0}" == 1 ]]; then
   curl -fSL --retry 3 "${MC_DEB_URL:-https://launcher.mojang.com/download/Minecraft.deb}" -o "$W/mc.deb"
   is_deb_file "$W/mc.deb" || { echo "Minecraft download is not a .deb" >&2; exit 1; }
-  if [[ -n "${MC_SHA256:-}" ]]; then
-    actual="$(sha256sum "$W/mc.deb" | awk '{print $1}')"
-    [[ "$actual" == "$MC_SHA256" ]] || { echo "Minecraft checksum mismatch" >&2; exit 1; }
-  else
-    echo "WARNING: MC_SHA256 not supplied; verify the Mojang download before publishing." >&2
-  fi
+  [[ "${MC_SHA256:-}" =~ ^[0-9a-f]{64}$ ]] || {
+    echo "MC_SHA256 must be set to an independently verified 64-character SHA-256 before building Minecraft." >&2
+    exit 1
+  }
+  actual="$(sha256sum "$W/mc.deb" | awk '{print $1}')"
+  [[ "$actual" == "$MC_SHA256" ]] || { echo "Minecraft checksum mismatch" >&2; exit 1; }
   cp "$W/mc.deb" "$HERE/out/minecraft-launcher_$(deb_field "$W/mc.deb" Version)_$(deb_field "$W/mc.deb" Architecture).deb"
 fi
 

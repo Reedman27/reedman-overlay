@@ -47,11 +47,15 @@ for a in "$@"; do
   esac
 done
 is_wanted() { local x; for x in "${want[@]}"; do [[ $x == "$1" ]] && return 0; done; return 1; }
+add_wanted() { is_wanted "$1" || want+=("$1"); }
 
 SUDO=(); [[ $EUID -eq 0 ]] || SUDO=(sudo)
 if   command -v zypper >/dev/null; then PM=zypper
 elif command -v dnf    >/dev/null; then PM=dnf
 else PM=; fi
+if is_wanted reedmuhn-desktop; then add_wanted equibop-bin; fi
+if [[ "$PM" == dnf ]] && is_wanted reedmuhn-cider; then add_wanted reedmuhn-cider-repo; fi
+
 install_pkgs() {
   (( DEPS )) || return 0
   [[ -n $PM ]] || { echo "no zypper or dnf found; install build dependencies yourself or use --no-deps" >&2; return 0; }
@@ -151,8 +155,13 @@ prepare() {  # prepare PKG -> adds --define options to XARGS, stages sources
     wmvol|wmmedia)
       git_source "${DOCKAPPS_URL:-https://github.com/Reedman27/dockapps-collection.git}" "$(pinned_ref DOCKAPPS_REF)" dockapps-collection
       xdef commit "$GIT_COMMIT"; xdef snapdate "$GIT_DATE" ;;
+    reedmuhn-cider-repo)
+      [[ -s "$HERE/keys/RPM-GPG-KEY" ]] || { echo "keys/RPM-GPG-KEY missing: run scripts/fetch-keys.sh and verify its fingerprint" >&2; exit 1; }
+      cp "$HERE/rpm/cider.repo" "$T/SOURCES/cider.repo"
+      cp "$HERE/keys/RPM-GPG-KEY" "$T/SOURCES/RPM-GPG-KEY"
+      ;;
     rustcord)
-      git_source "${RUSTCORD_URL:-https://github.com/Reedman27/rustcord.git}" "${RUSTCORD_REF:-}" rustcord
+      git_source "${RUSTCORD_URL:-https://github.com/Reedman27/rustcord.git}" "${RUSTCORD_REF:-$(pinned_ref RUSTCORD_REF)}" rustcord
       xdef commit "$GIT_COMMIT"; xdef snapdate "$GIT_DATE" ;;
     reedmuhn-*) ;;
   esac

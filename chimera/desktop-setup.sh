@@ -91,7 +91,7 @@ fi
 # wm-desktop and the dockapps, if installed, start with the session
 cat > "$HOME/.config/reedmuhn/autostart" <<'AUTO'
 #!/bin/sh
-for p in wmnotify wmmenud; do command -v "$p" >/dev/null && "$p" & done
+for p in wmnotify wmmenud wmmediakeys; do command -v "$p" >/dev/null && "$p" & done
 exit 0
 AUTO
 chmod +x "$HOME/.config/reedmuhn/autostart"
