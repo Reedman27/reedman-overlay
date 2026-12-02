@@ -20,6 +20,7 @@ if "--force" in args:
     force = set(args[args.index("--force") + 1:])
 ZERO = "0" * 64
 bad = 0
+changed = False
 
 def load(path):
     """Evaluate only the plain top-level assignments of a template (no defs, no hooks)."""
@@ -57,5 +58,9 @@ for path in sorted((root / "chimera" / "user").glob("*/template.py")):
     else:
         path.write_text(re.sub(r'(?m)^sha256 = "[0-9a-f]{64}"', f'sha256 = "{new}"', path.read_text()))
         print(f"{name}: pinned {new}")
+        changed = True
+if changed:
+    # chimera/INDEX.md lists pkgver; keep the generated files in sync with the pins
+    subprocess.run([sys.executable, str(root / "scripts" / "gen.py")], check=True)
 sys.exit(1 if bad else 0)
 PYCODE

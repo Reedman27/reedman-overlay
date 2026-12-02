@@ -45,7 +45,16 @@ for path in sorted(base.glob("*/template.py")):
         (errors if strict else warnings).append(msg)
     if re.search(r"(?m)^maintainer\s*=", text):
         errors.append(f"{path}: cports has no 'maintainer' variable; cbuild lint rejects it")
-    for sub in re.findall(r'@subpackage\("([^"]+)"\)', text):
+    # cports injects exactly these decorator builtins; anything else (e.g. the
+    # pre-2025 @subpackage) is an undefined name that ruff/cbuild lint reject
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            for deco in node.decorator_list:
+                fn = deco.func if isinstance(deco, ast.Call) else deco
+                if isinstance(fn, ast.Name) and fn.id not in ("split", "alternative", "custom_target"):
+                    errors.append(f"{path}:{deco.lineno}: unknown decorator @{fn.id} (cports provides @split, @alternative, @custom_target)")
+    for suffix in re.findall(r'@split\("([^"]+)"', text):
+        sub = f"{values.get('pkgname', path.parent.name)}-{suffix}"
         link = base / sub
         if not (link.is_symlink() and link.readlink().name == path.parent.name):
             errors.append(f"{path}: subpackage {sub} needs a symlink chimera/user/{sub} -> {path.parent.name}")
