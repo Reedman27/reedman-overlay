@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write  # dispatch CI on the PR branch (GITHUB_TOKEN PRs do not trigger it)
 
 concurrency:
   group: update-rustcord
@@ -40,6 +41,7 @@ jobs:
           CHIMERA_STRICT=1 scripts/test-chimera.sh
 
       - name: Open a pull request
+        id: cpr
         if: steps.check.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
@@ -52,9 +54,18 @@ jobs:
             Automated: moves the pinned rustcord commit (`RUSTCORD_REF` and the Chimera cport) to
             `${{ steps.check.outputs.new }}` and re-pins the source SHA-256.
 
-            Pull requests opened with the default `GITHUB_TOKEN` do not start other workflows.
-            To test-build the cport before merging, run **Actions > Chimera cports > Run workflow**
-            on branch `automation/update-rustcord` with *with_rustcord* ticked.
+            Pull requests opened with the default `GITHUB_TOKEN` do not start `pull_request`
+            workflows, so this job dispatches ReedMuhn CI and Chimera cports (with rustcord)
+            on `automation/update-rustcord`; their results show under Actions for that branch.
           add-paths: |
             RUSTCORD_REF
             chimera/user/rustcord/template.py
+            chimera/INDEX.md
+
+      - name: Run CI on the pull request branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref automation/update-rustcord
+          gh workflow run chimera.yml --repo "$GITHUB_REPOSITORY" --ref automation/update-rustcord -f with_rustcord=true

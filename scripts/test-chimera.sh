@@ -33,6 +33,19 @@ for path in sorted(base.glob("*/template.py")):
     for key in ("pkgver", "pkgrel", "license"):
         if key not in values:
             errors.append(f"{path}: missing {key}")
+    # mirror cbuild's validate_pkgdesc so these fail here, not after the slow cports setup
+    desc = values.get("pkgdesc", "")
+    for bad, why in (
+        (len(desc) > 72, "is longer than 72 characters"),
+        (desc.endswith("."), "ends with a period"),
+        (desc != desc.strip(), "has leading/trailing whitespace"),
+        (bool(re.match(r"(An?|The) ", desc)), "starts with an article"),
+        (bool(re.match(r"[a-z]", desc)), "starts with a lowercase letter"),
+        (" written in " in desc, "mentions the implementation language"),
+        (bool(re.search(r" \(.+\)$", desc)), "ends with a parenthesised note"),
+    ):
+        if bad:
+            errors.append(f"{path}: pkgdesc {why} (cbuild lint rejects it)")
     if values.get("build_style") == "meta" and values.get("license") != "custom:meta":
         errors.append(f"{path}: cports metapackages must use license=custom:meta")
     if "source" in values and not values.get("sha256"):
@@ -45,7 +58,16 @@ for path in sorted(base.glob("*/template.py")):
         (errors if strict else warnings).append(msg)
     if re.search(r"(?m)^maintainer\s*=", text):
         errors.append(f"{path}: cports has no 'maintainer' variable; cbuild lint rejects it")
-    for sub in re.findall(r'@subpackage\("([^"]+)"\)', text):
+    # cports injects exactly these decorator builtins; anything else (e.g. the
+    # pre-2025 @subpackage) is an undefined name that ruff/cbuild lint reject
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            for deco in node.decorator_list:
+                fn = deco.func if isinstance(deco, ast.Call) else deco
+                if isinstance(fn, ast.Name) and fn.id not in ("split", "alternative", "custom_target"):
+                    errors.append(f"{path}:{deco.lineno}: unknown decorator @{fn.id} (cports provides @split, @alternative, @custom_target)")
+    for suffix in re.findall(r'@split\("([^"]+)"', text):
+        sub = f"{values.get('pkgname', path.parent.name)}-{suffix}"
         link = base / sub
         if not (link.is_symlink() and link.readlink().name == path.parent.name):
             errors.append(f"{path}: subpackage {sub} needs a symlink chimera/user/{sub} -> {path.parent.name}")

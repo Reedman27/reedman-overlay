@@ -14,9 +14,13 @@ docker run --rm \
     apt-get update
     apt-get install -y --no-install-recommends \
       git ca-certificates nodejs python3 curl shellcheck \
-      build-essential dpkg-dev debhelper pkgconf gpg \
-      libx11-dev libxext-dev libxft-dev libfontconfig-dev \
-      libdbus-1-dev libwraster-dev
+      build-essential dpkg-dev debhelper pkgconf gpg
+    # build dependencies come from each hosted debian/control (single source of truth;
+    # a hand-kept list here drifted and broke the wm-desktop build)
+    for d in deb/hosted/*/; do
+      [ -f "$d/debian/control" ] || continue
+      apt-get build-dep -y --no-install-recommends "./$d"
+    done
     shellcheck -x -S warning \
       scripts/build-deb.sh scripts/check-deps.sh scripts/deb-common.sh \
       scripts/enable-steam-prereqs.sh scripts/update-equibop.sh \

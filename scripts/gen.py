@@ -251,6 +251,8 @@ put("MAPPING-GAPS.md", "\n".join(lines))
 import ast
 chimera_entries = []
 for template_path in sorted((ROOT / "chimera" / "user").glob("*/template.py")):
+    if template_path.parent.is_symlink():  # subpackage alias of another template
+        continue
     tree = ast.parse(template_path.read_text(), filename=str(template_path))
     values = {}
     for node in tree.body:
