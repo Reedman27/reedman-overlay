@@ -29,7 +29,7 @@ makedepends = [
 # wmmediakeys calls wpctl/playerctl/mpc/brightnessctl at run time and reports missing ones;
 # wmwallpaper uses linux-wallpaperengine, xrandr and ffmpeg the same way
 depends = ["windowmaker"]
-pkgdesc = "Add-ons for Window Maker: notifications, file browser, media keys, wallpapers"
+pkgdesc = "Window Maker add-ons: notifications, files, media keys, wallpapers"
 license = "MIT"
 url = "https://github.com/Reedman27/wm-desktop"
 source = f"{url}/archive/{_commit}.tar.gz"

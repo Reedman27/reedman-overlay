@@ -33,6 +33,19 @@ for path in sorted(base.glob("*/template.py")):
     for key in ("pkgver", "pkgrel", "license"):
         if key not in values:
             errors.append(f"{path}: missing {key}")
+    # mirror cbuild's validate_pkgdesc so these fail here, not after the slow cports setup
+    desc = values.get("pkgdesc", "")
+    for bad, why in (
+        (len(desc) > 72, "is longer than 72 characters"),
+        (desc.endswith("."), "ends with a period"),
+        (desc != desc.strip(), "has leading/trailing whitespace"),
+        (bool(re.match(r"(An?|The) ", desc)), "starts with an article"),
+        (bool(re.match(r"[a-z]", desc)), "starts with a lowercase letter"),
+        (" written in " in desc, "mentions the implementation language"),
+        (bool(re.search(r" \(.+\)$", desc)), "ends with a parenthesised note"),
+    ):
+        if bad:
+            errors.append(f"{path}: pkgdesc {why} (cbuild lint rejects it)")
     if values.get("build_style") == "meta" and values.get("license") != "custom:meta":
         errors.append(f"{path}: cports metapackages must use license=custom:meta")
     if "source" in values and not values.get("sha256"):
