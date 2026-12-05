@@ -23,6 +23,15 @@ for t in "${tpls[@]}"; do
   sed -i -E "s/^_commit = \"[0-9a-f]{40}\"/_commit = \"$sha\"/; s/^pkgver = \"([0-9]+(\.[0-9]+)*)\.[0-9]{8}\"/pkgver = \"\1.$(date -u +%Y%m%d)\"/; s/^sha256 = \"[0-9a-f]{64}\"/sha256 = \"$(printf '0%.0s' $(seq 64))\"/" "$f"
   echo "chimera/user/$t -> $sha (sha256 reset; run scripts/pin-chimera.sh)"
 done
+# openSUSE/Fedora: opensuse/build.sh passes the pinned commit itself, but the specs carry a default for building
+# them directly with rpmbuild; keep it on the same commit
+case "$1" in wm-desktop) specs=(wm-desktop) ;; dockapps) specs=(wmvol wmmedia) ;; *) specs=() ;; esac
+for t in "${specs[@]}"; do
+  f="$HERE/opensuse/$t.spec"
+  [[ -f "$f" ]] || continue
+  sed -i -E "s/^(%\{!\?commit:%global commit )[0-9a-f]{40}\}/\1$sha}/; s/^(%\{!\?snapdate:%global snapdate )[0-9]{8}\}/\1$(date -u +%Y%m%d)}/" "$f"
+  echo "opensuse/$t.spec -> $sha"
+done
 # Gentoo: the 0_pYYYYMMDD snapshot ebuilds build the pinned commit. Copy the live ebuild (same body) to a
 # snapshot named after today's date with the new commit, drop the old snapshot and write the Manifest with
 # Gentoo's tooling (directly on Gentoo, else in a container via scripts/gentoo.sh).

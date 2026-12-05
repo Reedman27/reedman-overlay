@@ -3,7 +3,7 @@
 #
 #   scripts/pin-chimera.sh              fill every all-zero sha256 placeholder
 #   scripts/pin-chimera.sh --check      download every source and compare (no changes)
-#   scripts/pin-chimera.sh --force PKG  re-pin PKG (after you changed _commit/pkgver)
+#   scripts/pin-chimera.sh --force PKG  re-pin only PKG (after you changed _commit/pkgver)
 #
 # Needs network access to github.com (the build sandboxes of cbuild have none, so this is
 # the one place that downloads). Commit the result.
@@ -42,7 +42,8 @@ for path in sorted((root / "chimera" / "user").glob("*/template.py")):
     if not src or not old:
         continue
     name = env["pkgname"]
-    if not check and not (old == ZERO or name in force):
+    # --force touches only the named packages (so an automatic update changes nothing else)
+    if not check and not (name in force if force else old == ZERO):
         continue
     with tempfile.NamedTemporaryFile() as tmp:
         r = subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", tmp.name, src])
