@@ -15,6 +15,14 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PKGDIR="$HERE/media-sound/cider-bin"
 TMPL="$HERE/scripts/cider-bin.ebuild.in"
 
+# Manifests are written by Gentoo's own tooling: `ebuild` on Gentoo, otherwise scripts/gentoo.sh runs it in
+# a container (podman or docker), so this script also works from Fedora or Debian.
+write_manifest() {
+	if command -v ebuild >/dev/null 2>&1; then ebuild "$ebuild" manifest
+	else "$HERE/scripts/gentoo.sh" manifest media-sound/cider-bin
+	fi
+}
+
 # Download into your own home, so no extra privileges (no portage group) are
 # needed. `emerge` later fetches + hash-checks it itself, as root.
 export DISTDIR="${DISTDIR:-$HOME/.cache/cider-bin-distfiles}"
@@ -62,7 +70,7 @@ sed "s|@URI@|$uri|" "$TMPL" > "$ebuild"
 find "$PKGDIR" -name 'cider-bin-*.ebuild' ! -name "cider-bin-$pv.ebuild" -print -delete
 rm -f "$PKGDIR/Manifest"
 
-if ! ebuild "$ebuild" manifest; then      # downloads the deb and records its hashes
+if ! write_manifest; then      # downloads the deb and records its hashes
 	echo "download/manifest failed, restoring the previous files" >&2
 	restore; exit 1
 fi

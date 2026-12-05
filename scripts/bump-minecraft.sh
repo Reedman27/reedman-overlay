@@ -16,6 +16,14 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PKGDIR="$HERE/games-action/minecraft-launcher-bin"
 TMPL="$HERE/scripts/minecraft-launcher-bin.ebuild.in"
 
+# Manifests are written by Gentoo's own tooling: `ebuild` on Gentoo, otherwise scripts/gentoo.sh runs it in
+# a container (podman or docker), so this script also works from Fedora or Debian.
+write_manifest() {
+	if command -v ebuild >/dev/null 2>&1; then ebuild "$ebuild" manifest
+	else "$HERE/scripts/gentoo.sh" manifest games-action/minecraft-launcher-bin
+	fi
+}
+
 # download into your own home, so no portage group is needed
 export DISTDIR="${DISTDIR:-$HOME/.cache/minecraft-launcher-bin-distfiles}"
 mkdir -p "$DISTDIR" "$PKGDIR"
@@ -60,7 +68,7 @@ sed "s|@URI@|$URL|" "$TMPL" > "$ebuild"
 find "$PKGDIR" -name 'minecraft-launcher-bin-*.ebuild' ! -name "minecraft-launcher-bin-$pv.ebuild" -print -delete
 rm -f "$PKGDIR/Manifest"
 
-if ! ebuild "$ebuild" manifest; then
+if ! write_manifest; then
     echo "manifest failed, restoring the previous files" >&2
     restore; exit 1
 fi

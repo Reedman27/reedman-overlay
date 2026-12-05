@@ -1,0 +1,85 @@
+name: Gentoo overlay (pkgcheck + builds)
+
+# Checks the Gentoo overlay inside the official Gentoo containers (gentoo/stage3 + gentoo/portage), through
+# scripts/gentoo.sh, the same script you run locally. Stage 1 is QA (pkgcheck: ebuild syntax, metadata,
+# Manifest entries, dependencies on every amd64 profile); stage 2 checks that every package and its direct
+# dependencies are installable with the setup docs/gentoo.md describes, then really emerges them.
+# Runs weekly too: ::gentoo moves underneath the overlay (renamed or removed dependencies), and the
+# snapshot in the gentoo/portage image is at most a day old.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - '*-*/**'           # every Gentoo category directory has a dash (net-im/, x11-misc/, ...)
+      - 'profiles/**'
+      - 'metadata/**'
+      - 'meta.json'
+      - 'scripts/gen.py'
+      - 'scripts/gentoo.sh'
+      - '.github/workflows/gentoo.yml'
+  pull_request:
+    paths:
+      - '*-*/**'
+      - 'profiles/**'
+      - 'metadata/**'
+      - 'meta.json'
+      - 'scripts/gen.py'
+      - 'scripts/gentoo.sh'
+      - '.github/workflows/gentoo.yml'
+  schedule:
+    - cron: '41 6 * * 3'  # weekly
+  workflow_dispatch:
+    inputs:
+      with_rustcord:
+        description: 'Also build net-im/rustcord (Qt WebEngine + Rust; slow)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gentoo-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GENTOO_ENGINE: docker
+
+jobs:
+  qa:
+    name: pkgcheck (QA, no builds)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generated metapackages are up to date
+        run: |
+          python3 scripts/gen.py
+          git diff --exit-code -- app-metapackages
+      - name: pkgcheck scan (fails on errors, warnings and style problems)
+        run: scripts/gentoo.sh qa
+
+  build:
+    name: emerge (real builds and installs)
+    needs: qa
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every package and its direct dependencies are installable with the documented setup
+        run: >-
+          scripts/gentoo.sh deps
+          app-metapackages/reedmuhn-base app-metapackages/reedmuhn-wmaker app-metapackages/reedmuhn-desktop
+          app-metapackages/reedmuhn-development app-metapackages/reedmuhn-networking
+          app-metapackages/reedmuhn-gaming app-metapackages/reedmuhn-cider
+          x11-misc/wm-desktop x11-plugins/wmvol x11-plugins/wmmedia net-im/rustcord
+          net-im/equibop-bin media-sound/cider-bin games-action/minecraft-launcher-bin
+      - name: Build the pinned source snapshots (compile + install)
+        run: >-
+          scripts/gentoo.sh build
+          '=x11-plugins/wmvol-0_p*' '=x11-plugins/wmmedia-0_p*' '=x11-misc/wm-desktop-0_p*'
+      - name: Install the repackaged binaries (fetch + Manifest check + install)
+        run: scripts/gentoo.sh build net-im/equibop-bin media-sound/cider-bin games-action/minecraft-launcher-bin
+      - name: Build rustcord (live ebuild, upstream main)
+        if: github.event_name == 'workflow_dispatch' && inputs.with_rustcord
+        run: scripts/gentoo.sh build net-im/rustcord

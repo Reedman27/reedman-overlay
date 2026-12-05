@@ -23,3 +23,31 @@ for t in "${tpls[@]}"; do
   sed -i -E "s/^_commit = \"[0-9a-f]{40}\"/_commit = \"$sha\"/; s/^pkgver = \"([0-9]+(\.[0-9]+)*)\.[0-9]{8}\"/pkgver = \"\1.$(date -u +%Y%m%d)\"/; s/^sha256 = \"[0-9a-f]{64}\"/sha256 = \"$(printf '0%.0s' $(seq 64))\"/" "$f"
   echo "chimera/user/$t -> $sha (sha256 reset; run scripts/pin-chimera.sh)"
 done
+# Gentoo: the 0_pYYYYMMDD snapshot ebuilds build the pinned commit. Copy the live ebuild (same body) to a
+# snapshot named after today's date with the new commit, drop the old snapshot and write the Manifest with
+# Gentoo's tooling (directly on Gentoo, else in a container via scripts/gentoo.sh).
+case "$1" in wm-desktop) gpkgs=(x11-misc/wm-desktop) var=WM_DESKTOP_COMMIT ;; dockapps) gpkgs=(x11-plugins/wmvol x11-plugins/wmmedia) var=DOCKAPPS_COMMIT ;; *) gpkgs=() ;; esac
+if (( ${#gpkgs[@]} )); then
+  if ! command -v ebuild >/dev/null 2>&1 && ! command -v podman >/dev/null 2>&1 && ! command -v docker >/dev/null 2>&1; then
+    echo "Gentoo snapshot NOT moved: need ebuild (Gentoo), podman or docker to write its Manifest." >&2
+    exit 0
+  fi
+  for gp in "${gpkgs[@]}"; do
+    pn="${gp#*/}"; d="$HERE/$gp"
+    new="$d/$pn-0_p$(date -u +%Y%m%d).ebuild"
+    # back up first, so a failed download or container leaves the old, working snapshot in place
+    bk="$(mktemp -d)"; cp -a "$d/." "$bk/"
+    for old in "$d/$pn"-0_p*.ebuild; do [[ "$old" == "$new" ]] || rm -f "$old"; done
+    # the live ebuild carries the same line (unused at 9999) so both files stay identical
+    sed -i -E "s/^(\s*$var=)\"[0-9a-f]{40}\"/\1\"$sha\"/" "$d/$pn-9999.ebuild"
+    cp "$d/$pn-9999.ebuild" "$new"
+    rm -f "$d/Manifest"
+    if ! grep -q "$sha" "$new" || ! { if command -v ebuild >/dev/null 2>&1; then ebuild "$new" manifest; else "$HERE/scripts/gentoo.sh" manifest "$gp"; fi; }; then
+      rm -rf "$d"; mkdir -p "$d"; cp -a "$bk/." "$d/"; rm -rf "$bk"
+      echo "$gp: snapshot NOT moved (could not set $var or write the Manifest); restored" >&2
+      exit 1
+    fi
+    rm -rf "$bk"
+    echo "$gp -> $(basename "$new")"
+  done
+fi
