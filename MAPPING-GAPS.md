@@ -12,7 +12,7 @@ package name that could not be confirmed.
 - `equibop`: chimera, alpine
 
 ## reedmuhn-gaming
-- `steam`: rpm, opensuse, chimera, alpine, void
+- `steam`: rpm, opensuse, gentoo, chimera, alpine, void
 - `wine`: alpine
 - `winetricks`: alpine
 

@@ -41,30 +41,26 @@ printf '%s\n' "$SUM" > "$HERE/EQUIBOP_SHA256"
 sed -i -E "s/^pkgver=.*/pkgver=${VER}/; s/^sha256sums=.*/sha256sums=('${SUM}')/" "$HERE/arch/equibop-bin/PKGBUILD"
 sed -i -E "s/^version=.*/version=${VER}/; s|^distfiles=.*|distfiles=\"${URL}\"|; s/^checksum=.*/checksum=\"${SUM}\"/" "$HERE/void/srcpkgs/equibop-bin/template"
 if [[ "${EQUIBOP_SKIP_GENTOO:-0}" != 1 ]]; then
-  rm -f "$HERE/net-im/equibop-bin"/equibop-bin-*.ebuild
-  cat > "$HERE/net-im/equibop-bin/equibop-bin-${VER}.ebuild" <<Ebuild
-EAPI=8
-inherit unpacker xdg
-DESCRIPTION="Custom Discord client with Equicord preinstalled"
-HOMEPAGE="https://github.com/Equicord/Equibop"
-SRC_URI="${URL} -> \${P}.deb"
-S="\${WORKDIR}"
-LICENSE="GPL-3"
-SLOT="0"
-KEYWORDS="~amd64"
-RESTRICT="mirror"
-RDEPEND="media-libs/alsa-lib app-accessibility/at-spi2-core dev-libs/glib:2 dev-libs/expat app-crypt/libsecret net-print/cups dev-libs/nss sys-apps/dbus x11-libs/cairo x11-libs/libdrm x11-libs/libXext x11-libs/libXScrnSaver x11-libs/libxshmfence x11-libs/gtk+:3 x11-libs/pango x11-libs/libX11 x11-libs/libxcb x11-libs/libXcomposite x11-libs/libXdamage x11-libs/libXfixes x11-libs/libXrandr x11-libs/libXScrnSaver x11-libs/libXtst x11-libs/libxkbcommon media-libs/mesa[gbm(+)] x11-misc/xdg-utils"
-BDEPEND="\$(unpacker_src_uri_depends)"
-QA_PREBUILT="opt/* usr/lib/*"
-src_unpack() { unpacker_src_unpack; }
-src_install() {
-  [[ ! -d opt ]] || cp -a opt "\${ED}/"
-  [[ ! -d usr ]] || cp -a usr "\${ED}/"
-  [[ ! -d etc ]] || cp -a etc "\${ED}/"
-}
-Ebuild
-  printf 'Equibop %s pinned; SHA-256: %s\n' "$VER" "$SUM"
-  printf 'On Gentoo, generate the Manifest with: ebuild net-im/equibop-bin/equibop-bin-%s.ebuild manifest\n' "$VER"
+  # The ebuild uses ${PV} everywhere, so a version bump is a rename; its Manifest must then be regenerated
+  # with Gentoo's own tooling (`ebuild`, or the containerised scripts/gentoo.sh on other distros).
+  pkg="$HERE/net-im/equibop-bin"
+  old="$(ls "$pkg"/equibop-bin-*.ebuild | head -n1)"
+  new="$pkg/equibop-bin-${VER}.ebuild"
+  if [[ "$old" != "$new" ]]; then
+    if command -v ebuild >/dev/null 2>&1; then mk() { ebuild "$new" manifest; }
+    elif command -v podman >/dev/null 2>&1 || command -v docker >/dev/null 2>&1; then mk() { "$HERE/scripts/gentoo.sh" manifest net-im/equibop-bin; }
+    else mk() { echo "need ebuild (Gentoo), podman or docker to write the Manifest" >&2; return 1; }
+    fi
+    # back up first, so a failed download or container leaves the old, working ebuild in place
+    bk="$(mktemp -d)"; cp -a "$pkg/." "$bk/"
+    mv "$old" "$new"; rm -f "$pkg/Manifest"
+    if ! mk; then
+      rm -rf "$pkg"; mkdir -p "$pkg"; cp -a "$bk/." "$pkg/"; rm -rf "$bk"
+      echo "Gentoo ebuild NOT bumped (Manifest could not be written); the other recipes are updated." >&2
+      exit 1
+    fi
+    rm -rf "$bk"
+  fi
 else
   echo "Skipping Gentoo ebuild update (EQUIBOP_SKIP_GENTOO=1)."
 fi

@@ -3,11 +3,22 @@
 
 EAPI=8
 
-inherit git-r3 optfeature toolchain-funcs xdg
+inherit optfeature toolchain-funcs xdg
 
-DESCRIPTION="Add-ons for Window Maker: notifications, file browser, media keys, wallpapers, menus, themed from your wmaker theme"
+# One body for both ebuilds: 9999 follows upstream main, the 0_pYYYYMMDD snapshot is the commit pinned in
+# WM_DESKTOP_REF (copy this file and change WM_DESKTOP_COMMIT when the pin moves; see CONTRIBUTING.md).
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/Reedman27/wm-desktop.git"
+else
+	WM_DESKTOP_COMMIT="566d4c5327783d898680300d2a087cd191be5055"
+	SRC_URI="https://github.com/Reedman27/wm-desktop/archive/${WM_DESKTOP_COMMIT}.tar.gz -> ${P}.gh.tar.gz"
+	S="${WORKDIR}/${PN}-${WM_DESKTOP_COMMIT}"
+	KEYWORDS="~amd64"
+fi
+
+DESCRIPTION="Window Maker add-ons: notifications, file browser, media keys, wallpapers, menus"
 HOMEPAGE="https://github.com/Reedman27/wm-desktop"
-EGIT_REPO_URI="https://github.com/Reedman27/wm-desktop.git"
 
 LICENSE="MIT"
 SLOT="0"
@@ -95,7 +106,8 @@ pkg_postinst() {
 		optfeature "volume keys (plain ALSA)" media-sound/alsa-utils
 		optfeature "play/pause/next keys for MPRIS players" media-sound/playerctl
 		optfeature "play/pause/next keys for MPD" media-sound/mpc
-		optfeature "brightness keys without a udev rule" app-misc/brightnessctl
+		# brightnessctl is not in ::gentoo, so it cannot be an optfeature atom
+		elog "Brightness keys without a udev rule need brightnessctl on PATH (not packaged in ::gentoo)."
 		optfeature "default browser/mail/file manager for the launcher keys" x11-misc/xdg-utils
 	fi
 	if use wallpaper; then

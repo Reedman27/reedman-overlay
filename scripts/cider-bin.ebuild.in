@@ -3,8 +3,7 @@
 
 EAPI=8
 
-inherit unpacker xdg
-
+inherit desktop unpacker xdg
 
 DESCRIPTION="Cider - Apple Music client by Cider Collective (prebuilt binary)"
 HOMEPAGE="https://cider.sh"
@@ -59,8 +58,6 @@ src_install() {
 
 	dosym ../../opt/cider/Cider /usr/bin/cider
 
-	insinto /usr/share/applications
-	doins usr/share/applications/cider.desktop
-	insinto /usr/share/pixmaps
-	doins usr/share/pixmaps/cider.png
+	domenu usr/share/applications/cider.desktop
+	doicon usr/share/pixmaps/cider.png
 }

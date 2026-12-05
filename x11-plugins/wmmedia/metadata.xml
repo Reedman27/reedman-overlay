@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
-	<!-- add a <maintainer type="person"> block with your email if you publish this overlay -->
+	<maintainer type="person">
+		<email>213130028+Reedman27@users.noreply.github.com</email>
+		<name>Reedman27</name>
+	</maintainer>
+	<use>
+		<flag name="mpd">Install <pkg>media-sound/mpc</pkg> so the dockapp can control MPD (run it with -b mpc)</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">Reedman27/dockapps-collection</remote-id>
 	</upstream>
