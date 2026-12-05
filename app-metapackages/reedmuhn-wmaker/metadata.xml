@@ -5,8 +5,11 @@
 		<email>213130028+Reedman27@users.noreply.github.com</email>
 		<name>Reedman27</name>
 	</maintainer>
-	<longdescription>ReedMuhn Window Maker environment. Contains no files, only dependencies.</longdescription>
+	<longdescription>ReedMuhn Window Maker environment. Installs no files of its own; it pulls in x11-misc/wm-desktop, x11-wm/windowmaker, x11-misc/picom, x11-misc/sxhkd, x11-plugins/wmclock, x11-plugins/wmmon, x11-plugins/wmmedia, x11-plugins/wmvol, x11-plugins/wmsystemtray, x11-base/xorg-server, x11-apps/xinit.</longdescription>
 	<use>
 		<flag name="wm-desktop">Also install x11-misc/wm-desktop</flag>
 	</use>
+	<upstream>
+		<remote-id type="github">Reedman27/reedman-overlay</remote-id>
+	</upstream>
 </pkgmetadata>

@@ -5,5 +5,8 @@
 		<email>213130028+Reedman27@users.noreply.github.com</email>
 		<name>Reedman27</name>
 	</maintainer>
-	<longdescription>ReedMuhn gaming and Windows compatibility. Contains no files, only dependencies.</longdescription>
+	<longdescription>ReedMuhn gaming and Windows compatibility. Installs no files of its own; it pulls in virtual/wine, app-emulation/winetricks.</longdescription>
+	<upstream>
+		<remote-id type="github">Reedman27/reedman-overlay</remote-id>
+	</upstream>
 </pkgmetadata>
