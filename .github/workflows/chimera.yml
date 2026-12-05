@@ -15,12 +15,21 @@ on:
         description: 'Also build rustcord (Qt WebEngine devel + Rust; slow)'
         type: boolean
         default: false
+  workflow_call:  # from update-one.yml: test an automatic update before it reaches main
+    inputs:
+      ref:
+        description: 'Commit to test'
+        type: string
+        required: true
+      with_rustcord:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: chimera-${{ github.ref }}
+  group: chimera-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,13 +39,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}  # empty = the commit that triggered the run
           fetch-depth: 2
 
       - name: Decide whether to build rustcord (slow, so only when asked or when its template changed)
         id: rc
         run: |
           build=false
-          if [ "${{ github.event_name }}" = workflow_dispatch ] && [ "${{ inputs.with_rustcord }}" = true ]; then build=true; fi
+          if [ "${{ inputs.with_rustcord }}" = true ]; then build=true; fi  # asked for (dispatch or update-one.yml)
           if [ "${{ github.event_name }}" = push ] && git diff --name-only HEAD^ HEAD -- chimera/user/rustcord 2>/dev/null | grep -q .; then build=true; fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
 
@@ -62,6 +72,7 @@ jobs:
           name: chimera-pins
           path: ${{ runner.temp }}/chimera-pins.diff
           if-no-files-found: ignore
+          overwrite: true  # one auto-update run calls this workflow once per pin
 
       - name: Fetch cports
         run: git clone --depth 1 https://github.com/chimera-linux/cports "$GITHUB_WORKSPACE/cports"
@@ -109,3 +120,4 @@ jobs:
           path: ${{ github.workspace }}/cports/packages/user/**/*.apk
           if-no-files-found: error
           retention-days: 14
+          overwrite: true

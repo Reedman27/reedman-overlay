@@ -38,9 +38,13 @@ today's date, Manifest regenerated).
 
 ### Bump a repackaged binary
 
+You normally don't need to: the daily `auto-update.yml` workflow does all of these (and the git pins above)
+and merges them once CI passes ([docs/ci.md](docs/ci.md#automatic-updates)). By hand, or to pin a specific
+version:
+
 | Package | Command |
 | --- | --- |
-| `net-im/equibop-bin` | `scripts/update-equibop.sh [version]` (also runs weekly in CI) |
+| `net-im/equibop-bin` | `scripts/update-equibop.sh [version]` |
 | `media-sound/cider-bin` | `scripts/bump-cider.sh` |
 | `games-action/minecraft-launcher-bin` | `scripts/bump-minecraft.sh` |
 

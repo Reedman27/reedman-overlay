@@ -1,0 +1,47 @@
+name: Auto-update pinned upstreams
+
+# Daily: for every pinned upstream, update all recipes, run the full CI on the result and move main only if
+# it passed (details in update-one.yml and docs/ci.md). Cheap when nothing changed: each pin is a few
+# seconds of checking. The pins run one after another, so each starts from the main the previous one left,
+# and one broken upstream doesn't hold back the others.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  equibop:
+    uses: ./.github/workflows/update-one.yml
+    with: { item: equibop, base: '${{ github.ref_name }}' }
+  cider:
+    needs: equibop
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/update-one.yml
+    with: { item: cider, base: '${{ github.ref_name }}' }
+  minecraft:
+    needs: cider
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/update-one.yml
+    with: { item: minecraft, base: '${{ github.ref_name }}' }
+  wm-desktop:
+    needs: minecraft
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/update-one.yml
+    with: { item: wm-desktop, base: '${{ github.ref_name }}' }
+  dockapps:
+    needs: wm-desktop
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/update-one.yml
+    with: { item: dockapps, base: '${{ github.ref_name }}' }
+  rustcord:  # last: its test builds Qt WebEngine-based rustcord on Gentoo and Chimera, the slowest part
+    needs: dockapps
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/update-one.yml
+    with: { item: rustcord, base: '${{ github.ref_name }}' }

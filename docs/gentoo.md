@@ -54,13 +54,13 @@ echo 'net-firewall/nftables json' >> /etc/portage/package.use/reedman
 | Package | What | Kind | Versions |
 | --- | --- | --- | --- |
 | `app-metapackages/reedmuhn-*` (7) | ReedMuhn bundles: base, desktop, wmaker, gaming, networking, development, cider | metapackage, generated from `meta.json` | `1.0.4-r1` |
-| `x11-misc/wm-desktop` | Window Maker add-ons ([upstream](https://github.com/Reedman27/wm-desktop)) | built from source | `0_p20261129` (pinned), `9999` (live) |
-| `x11-plugins/wmvol` | PipeWire volume dockapp ([dockapps-collection](https://github.com/Reedman27/dockapps-collection)) | built from source | `0_p20261116`, `9999` |
-| `x11-plugins/wmmedia` | MPRIS/MPD media dockapp (same repository) | built from source | `0_p20261116`, `9999` |
+| `x11-misc/wm-desktop` | Window Maker add-ons ([upstream](https://github.com/Reedman27/wm-desktop)) | built from source | `0_p<date>` (pinned commit), `9999` (live) |
+| `x11-plugins/wmvol` | PipeWire volume dockapp ([dockapps-collection](https://github.com/Reedman27/dockapps-collection)) | built from source | `0_p<date>`, `9999` |
+| `x11-plugins/wmmedia` | MPRIS/MPD media dockapp (same repository) | built from source | `0_p<date>`, `9999` |
 | `net-im/rustcord` | Discord web app in Qt WebEngine ([upstream](https://github.com/Reedman27/rustcord)) | built from source (Rust + C++) | `9999` only |
-| `net-im/equibop-bin` | Equibop Discord client | upstream `.deb` repackaged | `3.3.4` |
-| `media-sound/cider-bin` | Cider Apple Music client (proprietary, paid) | upstream `.deb` repackaged | `4.0.17` |
-| `games-action/minecraft-launcher-bin` | Mojang's Minecraft launcher 2.x | upstream `.deb` repackaged | `2.1.3` |
+| `net-im/equibop-bin` | Equibop Discord client | upstream `.deb` repackaged | newest release |
+| `media-sound/cider-bin` | Cider Apple Music client (proprietary, paid) | upstream `.deb` repackaged | newest release |
+| `games-action/minecraft-launcher-bin` | Mojang's Minecraft launcher 2.x | upstream `.deb` repackaged | newest release |
 
 ## Decisions worth knowing
 

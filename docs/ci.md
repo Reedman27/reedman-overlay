@@ -12,11 +12,45 @@ install needed).
 | `gentoo.yml` *Gentoo overlay* | push/PR touching a category dir (`*-*/`), `profiles/`, `metadata/`, `meta.json`, `scripts/gen.py`, `scripts/gentoo.sh`; weekly; manual | **qa job:** generated metapackages are current; `pkgcheck scan` of the overlay in a Gentoo container. **build job:** `gentoo.sh deps`: every package and each of its direct dependencies is installable with the setup `docs/gentoo.md` describes; real `emerge` (compile + install) of the pinned `wm-desktop`, `wmvol`, `wmmedia` snapshots; real fetch + Manifest check + install of `equibop-bin`, `cider-bin`, `minecraft-launcher-bin`; `rustcord` only when started by hand with *with_rustcord*. |
 | `ci.yml` *Debian + Devuan + metadata* | push/PR touching the non-Gentoo recipes, `meta.json`, `scripts/` | `meta.json` parses; `bash -n` on the shell scripts and PKGBUILDs; Chimera template checks; `gen.py` output matches what is committed. Then `scripts/test-debian-devuan.sh`: ShellCheck, the offline `.deb` tests, a real Debian 13 build of every package, dependency resolution on Debian and Devuan 6, and a **real install on Devuan** that must not pull in systemd. |
 | `chimera.yml` *Chimera cports* | push/PR touching `chimera/` | upstream checksums, `ruff` and `cbuild lint`, real `cbuild` builds in cbuild's sandbox; `rustcord` on request or when its template changes. |
-| `update-rustcord.yml` | weekly; manual | bumps `RUSTCORD_REF` and the Chimera cport, opens a PR, starts `ci.yml` on it. To test-build Rustcord, run *Chimera cports* (and *Gentoo overlay*) on that branch by hand with *with_rustcord* ticked. |
-| `update-equibop.yml` | weekly; manual | pins a new Equibop release everywhere (Gentoo ebuild and Manifest included), opens a PR, starts `ci.yml` and `gentoo.yml` on it. |
+| `auto-update.yml` *Auto-update pinned upstreams* | daily; manual | keeps every pin current and merges the update itself once all of the above pass on it; see below. |
+| `update-one.yml` | called by `auto-update.yml` | one pin: update, test (`ci.yml`, `gentoo.yml`, `chimera.yml` on that exact commit), fast-forward `main`. |
 
-Pull requests opened by the two update workflows do not trigger other workflows by themselves (a GitHub
-rule for `GITHUB_TOKEN`), which is why they dispatch CI explicitly.
+## Automatic updates
+
+Everything pinned in this repository follows upstream by itself:
+
+| Pin | Upstream | Updated in |
+| --- | --- | --- |
+| `equibop` | newest [Equibop release](https://github.com/Equicord/Equibop/releases) | `EQUIBOP_*`, Arch, Void, RPM, openSUSE, Gentoo |
+| `cider` | newest `.deb` in Cider's apt pool | Gentoo, Chimera, Void, RPM, openSUSE |
+| `minecraft` | Mojang's `Minecraft.deb` | Gentoo, Void, openSUSE |
+| `wm-desktop` | `main` of Reedman27/wm-desktop | `WM_DESKTOP_REF`, Gentoo snapshot, Chimera, openSUSE |
+| `dockapps` | `main` of Reedman27/dockapps-collection | `DOCKAPPS_REF`, Gentoo snapshots, Chimera, openSUSE |
+| `rustcord` | `main` of Reedman27/rustcord | `RUSTCORD_REF`, Chimera |
+
+Every day `auto-update.yml` takes the pins one after another. For each, `scripts/auto-update.sh <pin>` runs
+the same bump scripts you would run by hand. If nothing changed, that's it (a few seconds). If something
+changed, the commit goes to the branch `automation/auto-update-<pin>`, the full Debian/Devuan, Gentoo and
+Chimera CI runs on exactly that commit (for `rustcord` including the Rustcord builds), and only if all of it
+passes is `main` fast-forwarded to it. The commit message names what changed and links the test run.
+
+**When something fails**, nothing reaches `main`. The branch `automation/auto-update-<pin>` keeps the update
+for you to look at, the run is red under *Actions*, and GitHub e-mails you about it. The next day the
+update is tried again from scratch; a fix upstream (or here) lets it through. The other pins carry on.
+
+Safety rules built in:
+- `main` only ever moves by fast-forward to the tested commit. If `main` changed while the tests ran, the
+  update is not merged and is redone the next day.
+- Equibop: a version that's already pinned must not change its file; the Minecraft launcher must not change
+  its bytes without a new version number. Either stops the update for a person to look at.
+- Gentoo Manifests are written by Portage from the downloaded file; nothing is hand-edited.
+- Hashes are taken from the official download over HTTPS (trust on first use). Cider and Mojang publish no
+  separate signed checksums to compare against.
+
+Run one by hand: *Actions > Auto-update pinned upstreams > Run workflow* (all pins), or locally
+`scripts/auto-update.sh <pin>` (changes your working tree; review and commit it yourself).
+GitHub pauses scheduled workflows in a repository with no activity for 60 days; *Actions* shows a button
+to turn them back on.
 
 ## What each level of check proves (and does not)
 
@@ -68,6 +102,5 @@ pulls a newer tree. Nothing is installed on the host. `test-debian-devuan.sh` wr
 - **Devuan:** the install test runs in a container, so packages are installed but no init system boots.
   It shows that installing does not replace sysvinit/runit with systemd; it does not start services under
   runit. The gaming metapackage (32-bit Steam/Wine stack) is only resolved, not installed.
-- **Upstream download changes.** Mojang serves `Minecraft.deb` at an unversioned URL. When Mojang updates
-  it, the Manifest no longer matches and the Gentoo build job fails until `scripts/bump-minecraft.sh` is run.
-  That failure is real and intended.
+- **Upstream download changes.** Mojang serves `Minecraft.deb` at an unversioned URL. When Mojang releases a
+  new version, the Gentoo build job fails until the daily auto-update has pinned it (usually the same day).

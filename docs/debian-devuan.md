@@ -5,8 +5,8 @@
 The repository uses one combined `ci.yml` workflow for metadata, Chimera template checks,
 the Debian package build, and Devuan dependency resolution. It builds the package set once
 on Debian and tests those same artifacts on Devuan; it does not build the full package set
-twice. The Equibop updater runs weekly (rather than every four hours) and can also be started
-manually. Debian package artifacts are retained for 7 days.
+twice. Pinned upstreams (Equibop and the rest) are updated by the daily `auto-update.yml`, which only
+merges an update after this CI has passed on it. Debian package artifacts are retained for 7 days.
 
 The combined CI workflow runs as one GitHub-hosted job. Actual monthly Actions usage still
 depends on build duration and how often matching branches/PRs are updated; GitHub's included

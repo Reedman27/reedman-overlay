@@ -40,6 +40,9 @@ printf '%s\n' "$SUM" > "$HERE/EQUIBOP_SHA256"
 
 sed -i -E "s/^pkgver=.*/pkgver=${VER}/; s/^sha256sums=.*/sha256sums=('${SUM}')/" "$HERE/arch/equibop-bin/PKGBUILD"
 sed -i -E "s/^version=.*/version=${VER}/; s|^distfiles=.*|distfiles=\"${URL}\"|; s/^checksum=.*/checksum=\"${SUM}\"/" "$HERE/void/srcpkgs/equibop-bin/template"
+# rpm/build.sh downloads the pinned version, and the spec's Source0 must name the same file
+sed -i -E "s/^(Version: +).*/\1${VER}/" "$HERE/rpm/equibop-bin.spec"
+sed -i -E "s/^(%\{!\?eqver:%global eqver ).*\}/\1${VER}}/" "$HERE/opensuse/equibop-bin.spec"
 if [[ "${EQUIBOP_SKIP_GENTOO:-0}" != 1 ]]; then
   # The ebuild uses ${PV} everywhere, so a version bump is a rename; its Manifest must then be regenerated
   # with Gentoo's own tooling (`ebuild`, or the containerised scripts/gentoo.sh on other distros).
