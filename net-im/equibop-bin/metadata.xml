@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
-  <maintainer type="person"><email>213130028+Reedman27@users.noreply.github.com</email><name>Reedman27</name></maintainer>
-  <longdescription>Unofficial Gentoo packaging of the upstream Equibop binary release.</longdescription>
+	<maintainer type="person">
+		<email>213130028+Reedman27@users.noreply.github.com</email>
+		<name>Reedman27</name>
+	</maintainer>
+	<longdescription>Equibop, a Discord desktop client with the Equicord client mod built in. This is the upstream amd64 .deb release repackaged as is (unofficial; not built from source). Bump it with scripts/update-equibop.sh.</longdescription>
+	<upstream>
+		<remote-id type="github">Equicord/Equibop</remote-id>
+	</upstream>
 </pkgmetadata>

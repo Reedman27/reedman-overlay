@@ -3,6 +3,9 @@
 
 EAPI=8
 
+# cargo.eclass turns this into the Rust dependency (virtual/rust was removed from ::gentoo)
+RUST_MIN_VER="1.75.0"
+
 inherit cargo desktop git-r3 xdg
 
 DESCRIPTION="Rust desktop client for the official Discord web app (Qt WebEngine, no Electron)"
@@ -11,9 +14,9 @@ EGIT_REPO_URI="https://github.com/Reedman27/rustcord.git"
 
 LICENSE="LGPL-3+"
 SLOT="0"
-# live ebuild: cargo downloads the crates while building
+# Live ebuild: no KEYWORDS. cargo_live_src_unpack downloads the crates in src_unpack (Portage allows
+# network access there for live ebuilds); compiling then runs offline.
 PROPERTIES="live"
-RESTRICT="network-sandbox"
 
 DEPEND="
 	dev-qt/qtbase:6[dbus,gui,widgets]
@@ -21,10 +24,7 @@ DEPEND="
 	sys-apps/dbus
 "
 RDEPEND="${DEPEND}"
-BDEPEND="
-	virtual/pkgconfig
-	>=virtual/rust-1.75
-"
+BDEPEND="virtual/pkgconfig"
 
 src_unpack() {
 	git-r3_src_unpack
@@ -39,8 +39,6 @@ src_install() {
 	dobin "$(cargo_target_dir)/rustcord-qt"
 	dosym rustcord-qt /usr/bin/rustcord
 	domenu packaging/rustcord.desktop
-	# the icon is drawn by the same code as the tray icon
-	cargo_env cargo run --release -q -p rustcord-core --example dump -- png 256 > rustcord.png || die
-	newicon -s 256 rustcord.png rustcord.png
+	newicon -s 256 packaging/icons/rustcord-256.png rustcord.png
 	einstalldocs
 }

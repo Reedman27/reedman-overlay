@@ -1,3 +1,6 @@
+# Copyright 2026 Reedman27
+# Distributed under the terms of the GNU General Public License v2
+
 EAPI=8
 
 inherit unpacker xdg
@@ -5,11 +8,12 @@ inherit unpacker xdg
 DESCRIPTION="Custom Discord client with Equicord preinstalled"
 HOMEPAGE="https://github.com/Equicord/Equibop"
 SRC_URI="https://github.com/Equicord/Equibop/releases/download/v${PV}/equibop_${PV}_amd64.deb -> ${P}.deb"
-S=${WORKDIR}
+S="${WORKDIR}"
 
 LICENSE="GPL-3"
 SLOT="0"
-KEYWORDS="~amd64"
+# prebuilt amd64 Electron binary
+KEYWORDS="-* ~amd64"
 RESTRICT="bindist mirror strip"
 
 RDEPEND="
