@@ -1,6 +1,6 @@
 # Equibop (Equicord's Discord client), repackaged from upstream's .deb for openSUSE.
 # The .deb is used only as an archive (ar + tar); nothing here needs dpkg or Debian.
-%{!?eqver:%global eqver 3.3.4}
+%{!?eqver:%global eqver 3.3.6}
 %global debug_package %{nil}
 %global __strip /bin/true
 %global __os_install_post %{nil}
