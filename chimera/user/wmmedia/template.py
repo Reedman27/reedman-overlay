@@ -1,8 +1,8 @@
 pkgname = "wmmedia"
 # dockapps-collection has no tagged releases; this pins a commit of `main`
 # (move it forward with scripts/pin-chimera.sh --force wmmedia after editing _commit).
-_commit = "c8d9cb8f91c1e88515bf36839057c5d5a4fc23b7"
-pkgver = "0.0.20261121"
+_commit = "d2939000b5d4c082c91100056685bd9bd68c1712"
+pkgver = "0.0.20261205"
 pkgrel = 0
 build_wrksrc = "wmmedia"
 build_style = "makefile"
@@ -19,7 +19,7 @@ license = "MIT"
 url = "https://github.com/Reedman27/dockapps-collection"
 source = f"{url}/archive/{_commit}.tar.gz"
 # filled in by scripts/pin-chimera.sh (needs network access to github.com)
-sha256 = "0aca4b2bb2caacf88f0e975bb59515052981b3ad8af7b38dbb53eca4bfbfd4b8"
+sha256 = "f124d332ba3d894f4af63b4430945d1b1cf8d538f64bc2fe545c5357469892c6"
 # the tests start Xvfb and fake players; not available in the build container
 options = ["!check"]
 
