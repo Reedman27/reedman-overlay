@@ -1,0 +1,116 @@
+name: Update one pin (called by auto-update.yml)
+
+# One pinned upstream: update it with scripts/auto-update.sh, push the result to a bot branch, run the full CI
+# on exactly that commit, and fast-forward the base branch to it only when every test passed. If anything
+# fails, the base branch is not touched; the bot branch stays for inspection and the run is marked failed
+# (GitHub e-mails you about failed scheduled runs).
+on:
+  workflow_call:
+    inputs:
+      item:
+        description: 'equibop, cider, minecraft, wm-desktop, dockapps or rustcord'
+        type: string
+        required: true
+      base:
+        description: 'Branch to update (main for the scheduled run)'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: update ${{ inputs.item }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      sha: ${{ steps.commit.outputs.sha }}
+      base_sha: ${{ steps.commit.outputs.base_sha }}
+      branch: ${{ steps.commit.outputs.branch }}
+    env:
+      GENTOO_ENGINE: docker
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.base }}  # the newest state, including an update merged a moment ago
+      - name: Look for a newer upstream and update every recipe
+        env:
+          AUTO_UPDATE_SUMMARY: ${{ runner.temp }}/summary
+        run: scripts/auto-update.sh '${{ inputs.item }}'
+      - name: Commit to a bot branch
+        id: commit
+        env:
+          ITEM: ${{ inputs.item }}
+        run: |
+          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "### $ITEM: already current" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "chore(auto-update): $(cat "$RUNNER_TEMP/summary")" \
+            -m "Updated by scripts/auto-update.sh $ITEM and tested by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID before it reached ${{ inputs.base }}."
+          branch="automation/auto-update-$ITEM"
+          # the bot's own scratch branch: replace whatever an earlier (failed) run left there
+          git push -q origin --delete "$branch" 2>/dev/null || true
+          git push -q origin "HEAD:refs/heads/$branch"
+          { echo "changed=true"; echo "sha=$(git rev-parse HEAD)"; echo "branch=$branch"; } >> "$GITHUB_OUTPUT"
+          { echo "### $ITEM: $(cat "$RUNNER_TEMP/summary")"; echo; git show --stat --format= HEAD; } >> "$GITHUB_STEP_SUMMARY"
+
+  debian:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+
+  gentoo:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/gentoo.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+      with_rustcord: ${{ inputs.item == 'rustcord' }}
+
+  chimera:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/chimera.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+      with_rustcord: ${{ inputs.item == 'rustcord' }}
+
+  merge:
+    name: fast-forward ${{ inputs.base }}
+    needs: [update, debian, gentoo, chimera]
+    # without a status function GitHub adds success(): every test above must have passed
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.update.outputs.branch }}
+          fetch-depth: 2
+      - name: Move ${{ inputs.base }} to the tested commit
+        env:
+          BASE: ${{ inputs.base }}
+          SHA: ${{ needs.update.outputs.sha }}
+          BASE_SHA: ${{ needs.update.outputs.base_sha }}
+          BRANCH: ${{ needs.update.outputs.branch }}
+        run: |
+          git fetch -q origin "$BASE"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$BASE_SHA" ]; then
+            # someone pushed meanwhile; the tested tree would not be what lands, so try again next run
+            echo "::warning::$BASE moved while testing; not merged. The next run redoes this update."
+            exit 0
+          fi
+          # a plain push: only a fast-forward is accepted, never a rewrite
+          git push origin "$SHA:refs/heads/$BASE"
+          git push -q origin --delete "$BRANCH"
+          echo "### merged into $BASE: $SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -72,9 +72,10 @@ private or self-hosted registry.
 
 Five GitHub Actions workflows build and check the recipes in containers on the free runners: Gentoo
 (`pkgcheck` and real `emerge` builds), Debian/Devuan (build, dependency resolution, a real install on Devuan
-without systemd), Chimera (`cbuild`), and two weekly pin updaters for Rustcord and Equibop. What each one
-proves, its limits, and how to run the same checks on your own machine: [docs/ci.md](docs/ci.md).
-The update workflows need *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*.
+without systemd), and Chimera (`cbuild`). A daily auto-update keeps every pinned upstream (Equibop, Cider,
+the Minecraft launcher, wm-desktop, the dockapps, Rustcord) current: it updates all recipes, runs the full CI
+on the result and merges it only when everything passes. What each check proves, its limits, and how to run
+the same checks on your own machine: [docs/ci.md](docs/ci.md).
 
 ## Contributing and issues
 
