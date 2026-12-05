@@ -1,83 +1,276 @@
 # ReedMuhn Overlay
 
-Package recipes for a Window Maker desktop, Rustcord, Equibop, Cider and the Minecraft launcher, on
-Chimera, Arch, Debian/Devuan/Ubuntu, Fedora/openSUSE, Void, Gentoo and Alpine.
+[![Gentoo CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/gentoo.yml?branch=main&label=Gentoo%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
+[![Debian CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/debian.yml?branch=main&label=Debian%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
+[![Chimera CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/chimera.yml?branch=main&label=Chimera%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
+[![GitHub issues](https://img.shields.io/github/issues/Reedman27/reedman-overlay)](https://github.com/Reedman27/reedman-overlay/issues)
+[![GitHub last commit](https://img.shields.io/github/last-commit/Reedman27/reedman-overlay)](https://github.com/Reedman27/reedman-overlay/commits/main)
+[![Supported distributions](https://img.shields.io/badge/distributions-8-blue)](#supported-distributions)
 
-## Install in one line
+**ReedMuhn Overlay is a collection of native Linux packages, metapackages, and desktop software recipes** maintained across multiple Linux distributions.
+
+It brings together Window Maker utilities, desktop applications, development tools, and software I use across my Linux systems. The goal is to make installing and maintaining that software easier without having to maintain separate installation procedures for every distribution.
+
+| | |
+|---|---|
+| **Install** | Use the included installer to detect your distribution and install software collections. |
+| **Browse** | Explore native packaging recipes for your distribution. |
+| **Build on it** | See [Contributing](CONTRIBUTING.md) and the [documentation](#documentation). |
+
+---
+
+## Getting started
+
+The easiest way to get started is through the included installer:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Reedman27/reedman-overlay/main/install.sh | sh -s -- rustcord
 ```
 
-Swap `rustcord` for whatever you want. It detects your distro, builds what is needed and installs it:
+The installer detects your distribution, prepares the required build environment, and installs the selected packages.
 
-| Pick | You get |
-| --- | --- |
-| `rustcord` | Rustcord, the native Discord client |
-| `base` | zsh, tmux, git, btop, fastfetch and friends |
-| `wmaker` | a ready Window Maker desktop (on Chimera it also sets up Xorg, sound and `~/.xinitrc`) |
-| `desktop` `gaming` `networking` `development` | more app bundles |
-| `equibop` `cider` `minecraft` | single apps |
+You can install individual applications or combine multiple software collections.
 
-Combine them: `... | sh -s -- base wmaker rustcord`. Add `--dry-run` to see the steps without changing anything,
-and run with no picks for help. Already cloned? Use `./bootstrap.sh rustcord`. To update later, run the same
-line again.
+| Selection | Contents |
+|---|---|
+| `base` | zsh, tmux, git, btop, fastfetch, and other everyday utilities |
+| `wmaker` | Window Maker desktop and accompanying utilities |
+| `desktop` | Desktop applications and utilities |
+| `gaming` | Gaming-related software |
+| `networking` | Networking tools |
+| `development` | Development tools and programming utilities |
+| `rustcord` | Native Discord client |
+| `equibop` | Equibop Discord client |
+| `cider` | Cider music client |
+| `minecraft` | Minecraft launcher |
 
-Needs only `git` (plus `base-devel` on Arch, `base-cbuild-host` on Chimera). On Gentoo it prints the steps instead
-of running them: add the overlay with `eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git`,
-accept its `~amd64` keyword, then `emerge`. Details in [docs/gentoo.md](docs/gentoo.md).
+Selections can be combined:
 
-## What is where
+```sh
+curl -fsSL https://raw.githubusercontent.com/Reedman27/reedman-overlay/main/install.sh | sh -s -- base wmaker rustcord
+```
 
-| Distro | Where |
-| --- | --- |
-| Chimera Linux | `chimera/user/` (cports), [docs](docs/chimera.md) |
-| openSUSE Tumbleweed/Leap, Fedora | `opensuse/`, `rpm/`, [docs](docs/opensuse.md) |
-| Gentoo | the repository root is the overlay (`::reedman`), [docs](docs/gentoo.md) |
-| Arch / EndeavourOS | `arch/` |
-| Void | `void/` |
-| Alpine | `alpine/` (metapackages only) |
-| Debian / Devuan / Ubuntu | `deb/`, [docs](docs/debian-devuan.md) (no Rustcord package yet) |
+You can preview installation steps without making changes:
 
-The metapackages for all families are generated from `meta.json` with `python3 scripts/gen.py`.
-Rustcord is packaged with its Qt WebEngine frontend (`rustcord-qt`) on Chimera, openSUSE/Fedora, Gentoo and Arch.
+```sh
+curl -fsSL https://raw.githubusercontent.com/Reedman27/reedman-overlay/main/install.sh | sh -s -- --dry-run rustcord
+```
 
-## Chimera Linux
+Already cloned the repository? Run the bootstrap script directly:
 
-Window Maker 0.96.0, wm-desktop, wmvol, wmmedia, sxhkd and Rustcord are source-built cports templates.
-See [chimera/README.md](chimera/README.md) and [docs/chimera.md](docs/chimera.md).
+```sh
+./bootstrap.sh rustcord
+```
 
-## Gentoo
+Running the installer without selections displays available options. Running it again allows you to install additional software or repeat an installation.
 
-The repository root is the Gentoo overlay `reedman`: the seven ReedMuhn metapackages, `x11-misc/wm-desktop`,
-the `wmvol` and `wmmedia` dockapps (pinned snapshots and live ebuilds), `net-im/rustcord` (live),
-and repackaged `equibop-bin`, `cider-bin` and `minecraft-launcher-bin`. Every change to it is checked with `pkgcheck`
-and real `emerge` builds in a Gentoo container (and weekly, as `::gentoo` moves). Setup, package list and packaging decisions:
-[docs/gentoo.md](docs/gentoo.md). Status: maintained, `~amd64` only.
+### Requirements
 
-## Other distributions
+The installer requires Git and the appropriate build tools for your distribution.
 
-The repository contains native packaging under `deb/`, `arch/`, `rpm/`, `opensuse/`, `void/`,
-and `alpine/`. Generate the metapackages for all supported families with:
+- **Arch Linux:** `base-devel`
+- **Chimera Linux:** `base-cbuild-host`
+- **Other supported distributions:** Git and their respective native packaging tools.
+
+Gentoo is handled differently: the installer prints the relevant setup instructions rather than automatically installing packages. See [docs/gentoo.md](docs/gentoo.md).
+
+---
+
+## Supported distributions
+
+ReedMuhn Overlay maintains native packaging across several Linux distribution families.
+
+| Distribution | Packaging | Location |
+|---|---|---|
+| Chimera Linux | cports | `chimera/user/` |
+| Arch Linux / EndeavourOS | PKGBUILDs | `arch/` |
+| Debian / Devuan / Ubuntu | DEB | `deb/` |
+| Fedora | RPM | `rpm/` |
+| openSUSE Tumbleweed / Leap | RPM | `opensuse/` |
+| Void Linux | XBPS | `void/` |
+| Gentoo | Portage overlay | Repository root |
+| Alpine Linux | APK metapackages | `alpine/` |
+
+Package availability differs between distributions. Some applications have native packages on several platforms, while others are only available through selected packaging implementations.
+
+### Metapackages
+
+Metapackages provide convenient collections of related software without requiring users to install every package individually.
+
+Their definitions are maintained centrally in `meta.json` and generated for supported packaging families using:
 
 ```sh
 python3 scripts/gen.py
 ```
 
-Debian/Devuan package build and dependency checks are documented in
-[docs/reedmuhn.md](docs/reedmuhn.md). Everything is built from GitHub sources; nothing is pulled from a
-private or self-hosted registry.
+This keeps package collections consistent and avoids maintaining duplicate definitions across distributions.
 
-## CI
+---
 
-Five GitHub Actions workflows build and check the recipes in containers on the free runners: Gentoo
-(`pkgcheck` and real `emerge` builds), Debian/Devuan (build, dependency resolution, a real install on Devuan
-without systemd), and Chimera (`cbuild`). A daily auto-update keeps every pinned upstream (Equibop, Cider,
-the Minecraft launcher, wm-desktop, the dockapps, Rustcord) current: it updates all recipes, runs the full CI
-on the result and merges it only when everything passes. What each check proves, its limits, and how to run
-the same checks on your own machine: [docs/ci.md](docs/ci.md).
+## Window Maker
 
-## Contributing and issues
+Window Maker is one of the central parts of this project.
 
-How to add or bump a package and test it locally: [CONTRIBUTING.md](CONTRIBUTING.md). Report problems at
-<https://github.com/Reedman27/reedman-overlay/issues>.
+The repository maintains packaging for Window Maker and several accompanying utilities, with the goal of making a cohesive, lightweight desktop experience easier to install and maintain.
+
+The Chimera Linux packaging includes source-built cports templates for:
+
+- Window Maker 0.96.0
+- wm-desktop
+- wmvol
+- wmmedia
+- sxhkd
+
+On Chimera, the installer also handles the Xorg, sound, and `~/.xinitrc` setup required by the Window Maker selection.
+
+For more information, see [chimera/README.md](chimera/README.md) and [docs/chimera.md](docs/chimera.md).
+
+---
+
+## Applications
+
+Alongside desktop utilities and metapackages, the repository maintains recipes for several standalone applications.
+
+| Application | Description |
+|---|---|
+| Rustcord | Native Discord client, including its Qt WebEngine frontend (`rustcord-qt`) where packaged |
+| Equibop | Alternative Discord client |
+| Cider | Desktop music client |
+| Minecraft Launcher | Minecraft launcher packaging |
+
+Rustcord is packaged with its Qt WebEngine frontend on Chimera, openSUSE, Fedora, Gentoo, and Arch.
+
+Not every application is available on every supported distribution. Debian-family packaging does not currently include a Rustcord package.
+
+---
+
+## Gentoo overlay
+
+The repository root also serves as a Gentoo Portage overlay named `reedman`.
+
+It contains the ReedMuhn metapackages, Window Maker utilities, Rustcord, and repackaged desktop applications.
+
+Some of the available packages include:
+
+- `x11-misc/wm-desktop`
+- `wmvol`
+- `wmmedia`
+- `net-im/rustcord`
+- `equibop-bin`
+- `cider-bin`
+- `minecraft-launcher-bin`
+
+The overlay includes pinned snapshots and live ebuilds where appropriate.
+
+### Installation
+
+Add the repository using `eselect`:
+
+```sh
+eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git
+```
+
+Accept the `~amd64` keyword where required, then install packages using Portage.
+
+The overlay is currently maintained for `~amd64`.
+
+### Package validation
+
+Changes are checked using `pkgcheck` and real `emerge` builds inside a Gentoo container. Weekly checks also help catch compatibility issues as Gentoo's main repository changes.
+
+For setup instructions, package availability, and packaging decisions, see [docs/gentoo.md](docs/gentoo.md).
+
+---
+
+## Other distributions
+
+Native packaging is maintained throughout the repository for Debian-family distributions, Arch, Fedora, openSUSE, Void, and Alpine.
+
+The Debian and Devuan packaging has its own dependency and installation checks, including installation testing on Devuan without systemd.
+
+More detailed packaging information is available in the distribution-specific documentation.
+
+---
+
+## Continuous integration
+
+GitHub Actions automatically builds and checks packages across supported distribution environments.
+
+Current automated checks include:
+
+| Environment | What is tested |
+|---|---|
+| Gentoo | `pkgcheck` and real `emerge` builds |
+| Debian / Devuan | Package builds, dependency resolution, and installation on Devuan without systemd |
+| Chimera Linux | `cbuild` package builds |
+
+### Automatic upstream updates
+
+A daily update workflow checks pinned upstream projects and updates their packaging recipes when new versions are available.
+
+This includes:
+
+- Equibop
+- Cider
+- Minecraft Launcher
+- wm-desktop
+- Window Maker dockapps
+- Rustcord
+
+Updates are tested through the repository's CI workflows before being merged.
+
+For an explanation of what the workflows test, their limitations, and how to run the same checks locally, see [docs/ci.md](docs/ci.md).
+
+---
+
+## Development and packaging philosophy
+
+ReedMuhn Overlay is built around a few straightforward principles:
+
+- **Native packaging:** Prefer the package manager and packaging format provided by each distribution.
+- **Maintainability:** Keep recipes understandable and avoid unnecessary complexity.
+- **Consistency:** Use shared definitions where possible instead of duplicating package metadata.
+- **Transparency:** Document dependencies, packaging decisions, and known limitations.
+- **Reproducibility:** Pin upstream sources where appropriate and validate changes through automated builds.
+- **Distribution independence:** Avoid tying the repository to private infrastructure or a single Linux distribution.
+
+Packages are built from publicly accessible sources. The project does not depend on private or self-hosted package registries.
+
+---
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Chimera Linux](docs/chimera.md) | cports templates, dependencies, and installation |
+| [Gentoo](docs/gentoo.md) | Overlay setup, package list, and packaging decisions |
+| [Debian / Devuan](docs/debian-devuan.md) | DEB packaging and dependency checks |
+| [openSUSE](docs/opensuse.md) | RPM packaging and installation |
+| [CI](docs/ci.md) | Automated workflows, testing coverage, and limitations |
+| [Contributing](CONTRIBUTING.md) | Adding packages, updating recipes, and testing changes |
+
+---
+
+## Contributing
+
+Contributions, bug reports, packaging improvements, and suggestions are welcome.
+
+If you want to add a package, update an existing recipe, or improve support for a distribution, start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+It explains how to add and update packages, generate metapackages, and test changes locally.
+
+## Bugs and support
+
+- **Found a packaging issue?** [Open an issue](https://github.com/Reedman27/reedman-overlay/issues).
+- **Have an improvement in mind?** Contributions and suggestions are welcome.
+- **Need documentation?** Start with the distribution-specific guides above.
+
+ReedMuhn Overlay is a personal project maintained in spare time. Support and issue responses are best-effort, and there is no formal support SLA.
+
+## Project status
+
+ReedMuhn Overlay is actively maintained.
+
+Package recipes, distribution support, and upstream versions change over time. Automated builds and dependency checks help catch problems before changes are merged, but CI coverage does not guarantee that every package works on every supported system or configuration.
+
+Check the relevant distribution documentation and package recipes for current availability and known limitations.
