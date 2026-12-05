@@ -311,7 +311,7 @@
         "alacritty"
       ],
       "gentoo": [
-        "x11-terms/alacritty"
+        "gui-terms/alacritty"
       ],
       "chimera": [
         "alacritty"
@@ -985,9 +985,6 @@
       ],
       "arch": [
         "steam"
-      ],
-      "gentoo": [
-        "games-util/steam-launcher"
       ]
     }
   },
@@ -999,5 +996,6 @@
     "wmmedia",
     "wmvol",
     "rustcord"
-  ]
+  ],
+  "gentoo_revision": 1
 }

@@ -5,5 +5,8 @@
 		<email>213130028+Reedman27@users.noreply.github.com</email>
 		<name>Reedman27</name>
 	</maintainer>
-	<longdescription>ReedMuhn base: command-line environment. Contains no files, only dependencies.</longdescription>
+	<longdescription>ReedMuhn base: command-line environment. Installs no files of its own; it pulls in app-shells/zsh, app-misc/fastfetch, app-misc/tmux, app-admin/doas, sys-process/btop, dev-vcs/git.</longdescription>
+	<upstream>
+		<remote-id type="github">Reedman27/reedman-overlay</remote-id>
+	</upstream>
 </pkgmetadata>
