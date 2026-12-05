@@ -8,6 +8,8 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
+  push:  # TEST ONLY, never merged: run the whole loop against this throwaway branch
+    branches: [auto-update-e2e]
 
 permissions:
   contents: write
