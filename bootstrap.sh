@@ -154,13 +154,21 @@ case "$family" in
     run "${SUDO[@]}" pacman -U --needed "${files[@]}"
     ;;
   gentoo)
-    echo "Add the overlay once (see README.md), then:"
+    echo "Add the overlay once (docs/gentoo.md: eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git), then:"
     pk=()
     for m in "${METAS[@]}"; do pk+=("app-metapackages/reedmuhn-$m"); done
     has_meta wmaker && pk+=(x11-misc/wm-desktop x11-plugins/wmvol x11-plugins/wmmedia)
     has_app minecraft-launcher-bin && pk+=(games-action/minecraft-launcher-bin)
     has_app equibop-bin && pk+=(net-im/equibop-bin)
     has_app rustcord && pk+=(net-im/rustcord)
+    # Everything in the overlay is ~amd64 (testing), so a stable system has to accept that once.
+    echo "  echo '*/*::reedman ~amd64' >> /etc/portage/package.accept_keywords/reedman   (as root, once)"
+    has_app rustcord && echo "  echo 'net-im/rustcord::reedman **' >> /etc/portage/package.accept_keywords/reedman   (live ebuild)"
+    has_meta wmaker && echo "  echo 'x11-plugins/wmsystemtray ~amd64' >> /etc/portage/package.accept_keywords/reedman   (testing-only in ::gentoo)"
+    # non-free licences are not accepted by default; the user has to read and accept them
+    has_meta cider && echo "  echo 'media-sound/cider-bin all-rights-reserved' >> /etc/portage/package.license/reedman   (proprietary licence)"
+    has_app minecraft-launcher-bin && echo "  echo 'games-action/minecraft-launcher-bin Mojang' >> /etc/portage/package.license/reedman   (Mojang EULA)"
+    has_meta networking && echo "  echo 'net-firewall/nftables json' >> /etc/portage/package.use/reedman   (podman's netavark needs it)"
     echo "  emerge -aq ${pk[*]}"
     ;;
   void)

@@ -23,8 +23,9 @@ Combine them: `... | sh -s -- base wmaker rustcord`. Add `--dry-run` to see the 
 and run with no picks for help. Already cloned? Use `./bootstrap.sh rustcord`. To update later, run the same
 line again.
 
-Needs only `git` (plus `base-devel` on Arch, `base-cbuild-host` on Chimera). On Gentoo it prints the `emerge` line:
-`eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git`, then `emerge -aq net-im/rustcord`.
+Needs only `git` (plus `base-devel` on Arch, `base-cbuild-host` on Chimera). On Gentoo it prints the steps instead
+of running them: add the overlay with `eselect repository add reedman git https://github.com/Reedman27/reedman-overlay.git`,
+accept its `~amd64` keyword, then `emerge`. Details in [docs/gentoo.md](docs/gentoo.md).
 
 ## What is where
 
@@ -32,7 +33,7 @@ Needs only `git` (plus `base-devel` on Arch, `base-cbuild-host` on Chimera). On 
 | --- | --- |
 | Chimera Linux | `chimera/user/` (cports), [docs](docs/chimera.md) |
 | openSUSE Tumbleweed/Leap, Fedora | `opensuse/`, `rpm/`, [docs](docs/opensuse.md) |
-| Gentoo | the repository root is the overlay |
+| Gentoo | the repository root is the overlay (`::reedman`), [docs](docs/gentoo.md) |
 | Arch / EndeavourOS | `arch/` |
 | Void | `void/` |
 | Alpine | `alpine/` (metapackages only) |
@@ -46,10 +47,13 @@ Rustcord is packaged with its Qt WebEngine frontend (`rustcord-qt`) on Chimera, 
 Window Maker 0.96.0, wm-desktop, wmvol, wmmedia, sxhkd and Rustcord are source-built cports templates.
 See [chimera/README.md](chimera/README.md) and [docs/chimera.md](docs/chimera.md).
 
-## Window Maker on Gentoo
+## Gentoo
 
-The Gentoo overlay includes `x11-misc/wm-desktop` and dockapp ebuilds. See the package recipes
-under `x11-misc/` and `x11-plugins/`.
+The repository root is the Gentoo overlay `reedman`: the seven ReedMuhn metapackages, `x11-misc/wm-desktop`,
+the `wmvol` and `wmmedia` dockapps (pinned snapshots and live ebuilds), `net-im/rustcord` (live),
+and repackaged `equibop-bin`, `cider-bin` and `minecraft-launcher-bin`. Every change to it is checked with `pkgcheck`
+and real `emerge` builds in a Gentoo container (and weekly, as `::gentoo` moves). Setup, package list and packaging decisions:
+[docs/gentoo.md](docs/gentoo.md). Status: maintained, `~amd64` only.
 
 ## Other distributions
 
@@ -64,21 +68,15 @@ Debian/Devuan package build and dependency checks are documented in
 [docs/reedmuhn.md](docs/reedmuhn.md). Everything is built from GitHub sources; nothing is pulled from a
 private or self-hosted registry.
 
-## GitHub Actions
+## CI
 
-- `ReedMuhn CI (Debian + Devuan + metadata)` (`ci.yml`) validates `meta.json`, shell syntax and generated
-  files, builds the Debian packages, resolves their dependencies on Debian and Devuan, and uploads the
-  `.deb` files as a workflow artifact.
-- `Chimera cports (lint + real cbuild)` (`chimera.yml`) checks upstream checksums, runs ruff and
-  `cbuild lint`, and builds the Chimera templates with cbuild.
-- `Weekly Rustcord pin update` (`update-rustcord.yml`) follows `main` of `Reedman27/rustcord`: when there is a new
-  commit it bumps `RUSTCORD_REF` and the Chimera cport (commit, version, SHA-256) and opens a pull request.
-  Run `Chimera cports` manually on that branch with *with_rustcord* ticked to test-build it.
-- `Weekly Equibop update check` (`update-equibop.yml`) opens a pull request when upstream releases a new
-  Equibop version. Enable *Settings > Actions > General > Allow GitHub Actions to create and approve
-  pull requests* for it to work.
+Five GitHub Actions workflows build and check the recipes in containers on the free runners: Gentoo
+(`pkgcheck` and real `emerge` builds), Debian/Devuan (build, dependency resolution, a real install on Devuan
+without systemd), Chimera (`cbuild`), and two weekly pin updaters for Rustcord and Equibop. What each one
+proves, its limits, and how to run the same checks on your own machine: [docs/ci.md](docs/ci.md).
+The update workflows need *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*.
 
-The workflows use GitHub's standard `GITHUB_TOKEN` and the free standard runners (`ubuntu-latest` / `ubuntu-24.04`);
-no larger runners, self-hosted runners, paid features or secrets are needed. Everything has path filters,
-concurrency cancelling and short artifact retention to keep minutes low. Pull requests opened by the update
-workflows do not trigger other workflows (a GitHub rule for `GITHUB_TOKEN`); start them by hand with *Run workflow*.
+## Contributing and issues
+
+How to add or bump a package and test it locally: [CONTRIBUTING.md](CONTRIBUTING.md). Report problems at
+<https://github.com/Reedman27/reedman-overlay/issues>.
