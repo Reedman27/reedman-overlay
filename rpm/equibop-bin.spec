@@ -1,5 +1,5 @@
 Name:           equibop-bin
-Version:        3.3.4
+Version:        3.3.6
 Release:        1%{?dist}
 Summary:        Custom Discord client with Equicord preinstalled
 License:        GPL-3.0-only
