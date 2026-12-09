@@ -1,8 +1,8 @@
 # PipeWire volume dockapp for Window Maker (from Reedman27/dockapps-collection).
 # Plain C. Builds on openSUSE (Tumbleweed, Leap) and Fedora.
 # Build with:  opensuse/build.sh wmvol   (build.sh clones the repo and passes `commit`)
-%{!?commit:%global commit d2939000b5d4c082c91100056685bd9bd68c1712}
-%{!?snapdate:%global snapdate 20261206}
+%{!?commit:%global commit 3f7791355951b2c2e43bfd6df35da6ab64efb36a}
+%{!?snapdate:%global snapdate 20261209}
 %global shortcommit %(echo %{commit} | cut -c1-7)
 
 Name:           wmvol
