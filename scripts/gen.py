@@ -277,7 +277,8 @@ for template_path in sorted((ROOT / "chimera" / "user").glob("*/template.py")):
         values.get("pkgver", "?"),
         values.get("pkgdesc", ""),
         values.get("broken"),
-        template_path.relative_to(ROOT).as_posix(),
+        # INDEX.md lives in chimera/, so links are relative to that folder
+        template_path.relative_to(ROOT / "chimera").as_posix(),
     ))
 index = [
     "# ReedMuhn Chimera cports package index", "",
