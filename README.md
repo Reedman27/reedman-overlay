@@ -33,16 +33,18 @@ You can install individual applications or combine multiple software collections
 
 | Selection | Contents |
 |---|---|
-| `base` | zsh, tmux, git, btop, fastfetch, and other everyday utilities |
-| `wmaker` | Window Maker desktop and accompanying utilities |
-| `desktop` | Desktop applications and utilities |
-| `gaming` | Gaming-related software |
-| `networking` | Networking tools |
-| `development` | Development tools and programming utilities |
-| `rustcord` | Native Discord client |
-| `equibop` | Equibop Discord client |
-| `cider` | Cider music client |
+| `base` | zsh, fastfetch, tmux, doas, btop, git |
+| `wmaker` | Window Maker, wm-desktop, picom, sxhkd, wmclock, wmmon, wmmedia, wmvol, wmsystemtray and Xorg |
+| `desktop` | Thunar, File Roller, Alacritty, VLC, PipeWire, pavucontrol, playerctl, Equibop |
+| `gaming` | Steam, Wine, winetricks |
+| `networking` | NetworkManager, Tailscale, Samba, Podman, chrony |
+| `development` | Neovim, git, OpenJDK, ImageMagick and a compiler toolchain |
+| `cider` | Cider music client (adds Cider's own repository where needed) |
+| `rustcord` | Rustcord, the native Discord client |
+| `equibop` | Equibop Discord client on its own |
 | `minecraft` | Minecraft launcher |
+
+The first seven are metapackages; their exact contents per distribution are generated from [`meta.json`](meta.json). Items a distribution doesn't carry are left out of its metapackage.
 
 Selections can be combined:
 
@@ -85,7 +87,7 @@ ReedMuhn Overlay maintains native packaging across several Linux distribution fa
 | Chimera Linux | cports | `chimera/user/` |
 | Arch Linux / EndeavourOS | PKGBUILDs | `arch/` |
 | Debian / Devuan / Ubuntu | DEB | `deb/` |
-| Fedora | RPM | `rpm/` |
+| Fedora | RPM | `opensuse/` (shared with openSUSE; `rpm/` holds the older Fedora-only specs) |
 | openSUSE Tumbleweed / Leap | RPM | `opensuse/` |
 | Void Linux | XBPS | `void/` |
 | Gentoo | Portage overlay | Repository root |
@@ -129,18 +131,19 @@ For more information, see [chimera/README.md](chimera/README.md) and [docs/chime
 
 ## Applications
 
-Alongside desktop utilities and metapackages, the repository maintains recipes for several standalone applications.
+Alongside the metapackages, the repository maintains recipes for several standalone applications. Where each one is packaged:
 
-| Application | Description |
-|---|---|
-| Rustcord | Native Discord client, including its Qt WebEngine frontend (`rustcord-qt`) where packaged |
-| Equibop | Alternative Discord client |
-| Cider | Desktop music client |
-| Minecraft Launcher | Minecraft launcher packaging |
+| Application | Gentoo | Arch | Chimera | Debian / Devuan | Fedora / openSUSE | Void |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Rustcord (Qt WebEngine build, `rustcord-qt`) | ✓ live ebuild | ✓ | ✓ | – | ✓ | – |
+| Equibop (Discord client) | ✓ | ✓ | – | ✓ | ✓ | ✓ |
+| Cider (Apple Music client) | ✓ | ✓ via Cider's repo | blocked | ✓ via Cider's repo | ✓ | ✓ |
+| Minecraft Launcher | ✓ | ✓ | – | – | ✓ | ✓ |
+| wm-desktop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| wmvol, wmmedia | ✓ | ✓ | ✓ | ✓ | ✓ | – |
+| Window Maker 0.96.0, sxhkd (source-built) | – | – | ✓ | – | – | – |
 
-Rustcord is packaged with its Qt WebEngine frontend on Chimera, openSUSE, Fedora, Gentoo, and Arch.
-
-Not every application is available on every supported distribution. Debian-family packaging does not currently include a Rustcord package.
+Elsewhere Window Maker and sxhkd come from the distribution's own repositories. Alpine only has the metapackages. **wmbat**, the third app in [dockapps-collection](https://github.com/Reedman27/dockapps-collection), isn't packaged here yet; build it from source.
 
 ---
 
