@@ -254,7 +254,7 @@ Packages are built from publicly accessible sources. The project does not depend
 ## Development & AI Assistance
 
 ReedMuhn Overlay was developed with substantial assistance from Anthropic's Claude AI
-models.
+models, Claude Opus and Claude Sonnet 5.5.
 
 These models assisted with software architecture, implementation, debugging,
 code reviews, testing, documentation, and ongoing development.
