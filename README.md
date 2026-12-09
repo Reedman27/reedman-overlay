@@ -251,6 +251,25 @@ Packages are built from publicly accessible sources. The project does not depend
 
 ---
 
+## Development & AI Assistance
+
+ReedMuhn Overlay was developed with substantial assistance from Anthropic's Claude AI
+models.
+
+These models assisted with software architecture, implementation, debugging,
+code reviews, testing, documentation, and ongoing development.
+
+The project is maintained by Reedman27, who directs development, makes project
+decisions, reviews changes, and tests the results.
+
+AI-assisted development is an important part of the project's workflow, with
+changes subject to testing and review.
+
+*ReedMuhn Overlay is an independent project. It is not affiliated with, sponsored by,
+or endorsed by Anthropic.*
+
+---
+
 ## Contributing
 
 Contributions, bug reports, packaging improvements, and suggestions are welcome.
