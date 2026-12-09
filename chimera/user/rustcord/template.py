@@ -1,8 +1,8 @@
 pkgname = "rustcord"
 # rustcord has no tagged releases yet; this pins a commit of `main`
 # (move it forward with scripts/update-pins.sh, then scripts/pin-chimera.sh --force rustcord).
-_commit = "820a799ab12edfdd5e20124926d3086262a3bdce"
-pkgver = "0.1.0.20261120"
+_commit = "a1892b9d091245f28013d4106da256ff42cf77ec"
+pkgver = "0.1.0.20261209"
 pkgrel = 0
 build_style = "cargo"
 make_build_args = ["-p", "rustcord-qt"]
@@ -20,7 +20,7 @@ url = "https://github.com/Reedman27/rustcord"
 source = f"{url}/archive/{_commit}.tar.gz"
 # filled in by scripts/pin-chimera.sh (needs network access to github.com;
 # a private repository needs a token, so make it public first)
-sha256 = "cf24b05e5020b2582b37b435b0d5bd5d1f6ffd73ea80d6fe08f305d4637856c9"
+sha256 = "e5196b392af1ef31ab77b3082591bf0960ba5ebf34be14fbfc564c62bedff262"
 # the tests need a display and a network connection
 options = ["!check"]
 
