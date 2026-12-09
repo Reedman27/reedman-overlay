@@ -1,8 +1,8 @@
 pkgname = "wm-desktop"
 # Upstream has no tagged releases yet, so this pins a commit of `main`
 # (move it forward with scripts/pin-chimera.sh --force wm-desktop after editing _commit).
-_commit = "6c3cf3bd5918961aa8fa589d9c58cc49a9649f97"
-pkgver = "0.0.20261206"
+_commit = "8c31835ca89ba36d6febb52976d8f62e6cd09db6"
+pkgver = "0.0.20261209"
 pkgrel = 0
 build_style = "makefile"
 make_build_args = [
@@ -34,7 +34,7 @@ license = "MIT"
 url = "https://github.com/Reedman27/wm-desktop"
 source = f"{url}/archive/{_commit}.tar.gz"
 # filled in by scripts/pin-chimera.sh (needs network access to github.com)
-sha256 = "2500ad29dfe4892820441293286c0d19d1f71b3519b226cd4547667be7975348"
+sha256 = "7e506761ee697c1e4b791a0f04bb1bbea7ad070e4b8a176ac990824437ebcd31"
 # the tests start Xvfb, xdotool and a private D-Bus; not in the build container
 options = ["!check"]
 
