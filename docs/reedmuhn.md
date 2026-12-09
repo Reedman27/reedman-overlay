@@ -93,7 +93,7 @@ Build packages first, then generate the native package indexes:
 scripts/index-repositories.sh
 ```
 
-This creates `repo/deb`, `repo/rpm`, `repo/arch`, and `repo/void`. Publish that directory tree with GitHub Pages or another static host. Configure signing before publishing: APT needs signed Release metadata, RPM packages should be signed, and Arch/Void repositories should use their package/index signing mechanisms. See [docs/hosting.md](docs/hosting.md).
+This creates `repo/deb`, `repo/rpm`, `repo/arch`, and `repo/void`. Publish that directory tree with GitHub Pages or another static host. Configure signing before publishing: APT needs signed Release metadata, RPM packages should be signed, and Arch/Void repositories should use their package/index signing mechanisms. See [docs/hosting.md](hosting.md).
 
 The Gentoo overlay is hosted as a Git repository rather than a binary package index.
 
