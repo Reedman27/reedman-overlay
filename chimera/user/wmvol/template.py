@@ -1,8 +1,8 @@
 pkgname = "wmvol"
 # dockapps-collection has no tagged releases; this pins a commit of `main`
 # (move it forward with scripts/pin-chimera.sh --force wmvol after editing _commit).
-_commit = "3f7791355951b2c2e43bfd6df35da6ab64efb36a"
-pkgver = "0.0.20261209"
+_commit = "8c55a2f29ff9bbceef49b181929dca8c976e1352"
+pkgver = "0.0.20261210"
 pkgrel = 0
 build_wrksrc = "wmvol"
 build_style = "makefile"
@@ -21,7 +21,7 @@ license = "MIT"
 url = "https://github.com/Reedman27/dockapps-collection"
 source = f"{url}/archive/{_commit}.tar.gz"
 # filled in by scripts/pin-chimera.sh (needs network access to github.com)
-sha256 = "8dca45d8e70308fcf3f283aeb7e2b088455f4f889854bdc5d285f3f879d5b55a"
+sha256 = "e5f4871ec1ad8ba9396d731bb5d7718d527e296d7efeaf545b68947628b62e9d"
 # Xft.h includes <ft2build.h>; cbuild's CFLAGS override drops the Makefile's freetype flags
 tool_flags = {"CFLAGS": ["-I/usr/include/freetype2"]}
 # the tests start Xvfb and fake players; not available in the build container
