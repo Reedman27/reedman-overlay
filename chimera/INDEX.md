@@ -15,7 +15,7 @@ This inventory describes the cports templates in this repository's `chimera/user
 | [`rustcord`](user/rustcord/template.py) | `0.1.0.20261209` | template | Rust desktop client for the official Discord web app |
 | [`sxhkd`](user/sxhkd/template.py) | `0.6.2` | template | Simple X hotkey daemon |
 | [`windowmaker`](user/windowmaker/template.py) | `0.96.0` | template | NeXTSTEP-inspired window manager for X11 |
-| [`wm-desktop`](user/wm-desktop/template.py) | `0.0.20261209` | template | Window Maker add-ons: notifications, files, media keys, wallpapers |
+| [`wm-desktop`](user/wm-desktop/template.py) | `0.0.20261210` | template | Window Maker add-ons: notifications, files, media keys, wallpapers |
 | [`wmmedia`](user/wmmedia/template.py) | `0.0.20261209` | template | Media-control dockapp for Window Maker |
 | [`wmvol`](user/wmvol/template.py) | `0.0.20261209` | template | PipeWire volume dockapp for Window Maker |
 
