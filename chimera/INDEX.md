@@ -12,7 +12,7 @@ This inventory describes the cports templates in this repository's `chimera/user
 | [`reedmuhn-gaming`](user/reedmuhn-gaming/template.py) | `1.0.4` | template | ReedMuhn gaming and Windows compatibility |
 | [`reedmuhn-networking`](user/reedmuhn-networking/template.py) | `1.0.4` | template | ReedMuhn networking and self-hosting |
 | [`reedmuhn-wmaker`](user/reedmuhn-wmaker/template.py) | `1.0.4` | template | ReedMuhn Window Maker environment |
-| [`rustcord`](user/rustcord/template.py) | `0.1.0.20261209` | template | Rust desktop client for the official Discord web app |
+| [`rustcord`](user/rustcord/template.py) | `0.1.0.20261211` | template | Rust desktop client for the official Discord web app |
 | [`sxhkd`](user/sxhkd/template.py) | `0.6.2` | template | Simple X hotkey daemon |
 | [`windowmaker`](user/windowmaker/template.py) | `0.96.0` | template | NeXTSTEP-inspired window manager for X11 |
 | [`wm-desktop`](user/wm-desktop/template.py) | `0.0.20261210` | template | Window Maker add-ons: notifications, files, media keys, wallpapers |
