@@ -95,4 +95,6 @@ jobs:
         run: scripts/gentoo.sh build net-im/equibop-bin media-sound/cider-bin games-action/minecraft-launcher-bin
       - name: Build rustcord (live ebuild, upstream main)
         if: inputs.with_rustcord  # asked for (dispatch or update-one.yml)
-        run: scripts/gentoo.sh build net-im/rustcord
+        # zlib and libxml2 are listed too: the stage3 has them without the minizip/icu USE flags qtwebengine
+        # needs, and emerging them in the same run rebuilds them with the flags set in gentoo.sh
+        run: scripts/gentoo.sh build sys-libs/zlib dev-libs/libxml2 net-im/rustcord

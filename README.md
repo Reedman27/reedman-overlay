@@ -296,3 +296,7 @@ ReedMuhn Overlay is actively maintained.
 Package recipes, distribution support, and upstream versions change over time. Automated builds and dependency checks help catch problems before changes are merged, but CI coverage does not guarantee that every package works on every supported system or configuration.
 
 Check the relevant distribution documentation and package recipes for current availability and known limitations.
+
+## License
+
+The packaging in this repository (ebuilds, Chimera templates, Debian/RPM/Arch recipes, scripts and documentation) is licensed under the [GNU General Public License, version 2](LICENSE), matching the header of the ebuilds. The software these recipes build or repackage keeps its own license, which is stated in each package's `LICENSE` field.
