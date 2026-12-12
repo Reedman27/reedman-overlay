@@ -91,10 +91,10 @@ printf "%s\n" "media-sound/cider-bin all-rights-reserved" "games-action/minecraf
 getuto >/dev/null 2>&1 || true
 # USE settings a user needs for some metapackage dependencies (documented in docs/gentoo.md): the
 # Gentoo binary package of netavark (podman, reedmuhn-networking) requires nftables built with json support,
-# and qtwebengine (rustcord) requires zlib[minizip] and libxml2[icu].
+# and qtwebengine (rustcord) requires libxml2[icu] and virtual/minizip (zlib[minizip] or minizip-ng[compat]).
 mkdir -p /etc/portage/package.use
 echo "net-firewall/nftables json" > /etc/portage/package.use/reedman
-printf "%s\n" "sys-libs/zlib minizip" "dev-libs/libxml2 icu" >> /etc/portage/package.use/reedman
+printf "%s\n" "sys-libs/zlib minizip" "sys-libs/minizip-ng compat" "dev-libs/libxml2 icu" >> /etc/portage/package.use/reedman
 cd /var/db/repos/reedman
 '
 
