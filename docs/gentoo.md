@@ -49,6 +49,14 @@ support. If emerge stops with `there are no ebuilds built with USE flags to sati
 echo 'net-firewall/nftables json' >> /etc/portage/package.use/reedman
 ```
 
+`rustcord` pulls in `dev-qt/qtwebengine`, which needs `zlib` built with `minizip` and `libxml2` built with
+`icu`. If emerge reports a `libxml2` slot conflict or `there are no ebuilds built with USE flags to satisfy
+">=sys-libs/zlib-1.3.1[minizip]"`, add:
+
+```sh
+printf '%s\n' 'sys-libs/zlib minizip' 'dev-libs/libxml2 icu' >> /etc/portage/package.use/reedman
+```
+
 ## Packages
 
 | Package | What | Kind | Versions |

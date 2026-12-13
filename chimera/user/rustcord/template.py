@@ -37,4 +37,3 @@ def install(self):
         self.files_path / "rustcord.png",
         "usr/share/icons/hicolor/256x256/apps",
     )
-    self.install_license("COPYING.LESSER")

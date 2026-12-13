@@ -169,6 +169,7 @@ case "$family" in
     has_meta cider && echo "  echo 'media-sound/cider-bin all-rights-reserved' >> /etc/portage/package.license/reedman   (proprietary licence)"
     has_app minecraft-launcher-bin && echo "  echo 'games-action/minecraft-launcher-bin Mojang' >> /etc/portage/package.license/reedman   (Mojang EULA)"
     has_meta networking && echo "  echo 'net-firewall/nftables json' >> /etc/portage/package.use/reedman   (podman's netavark needs it)"
+    has_app rustcord && echo "  printf '%s\\n' 'sys-libs/zlib minizip' 'dev-libs/libxml2 icu' >> /etc/portage/package.use/reedman   (qtwebengine needs them)"
     echo "  emerge -aq ${pk[*]}"
     ;;
   void)
