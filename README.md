@@ -1,5 +1,7 @@
 # ReedMuhn Overlay
 
+> **If you are reading this on Forgejo, you cannot commit or do anything here, as these repositories are mirrors. Go to [https://github.com/Reedman27/reedman-overlay](https://github.com/Reedman27/reedman-overlay) instead.**
+
 [![Gentoo CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/gentoo.yml?branch=main&label=Gentoo%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
 [![Debian CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/debian.yml?branch=main&label=Debian%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
 [![Chimera CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/chimera.yml?branch=main&label=Chimera%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
