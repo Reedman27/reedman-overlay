@@ -11,7 +11,7 @@ if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/Reedman27/wm-desktop.git"
 else
-	WM_DESKTOP_COMMIT="0c3cb0039e8fd8dc3754fff11a4810cc6d97d254"
+	WM_DESKTOP_COMMIT="e48ba11a9bb1eb2a4799345fc78af9f5a3bd077e"
 	SRC_URI="https://github.com/Reedman27/wm-desktop/archive/${WM_DESKTOP_COMMIT}.tar.gz -> ${P}.gh.tar.gz"
 	S="${WORKDIR}/${PN}-${WM_DESKTOP_COMMIT}"
 	KEYWORDS="~amd64"
