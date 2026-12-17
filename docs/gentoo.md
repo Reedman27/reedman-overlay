@@ -57,6 +57,13 @@ echo 'net-firewall/nftables json' >> /etc/portage/package.use/reedman
 printf '%s\n' 'sys-libs/zlib minizip' 'dev-libs/libxml2 icu' >> /etc/portage/package.use/reedman
 ```
 
+Optional: `dev-qt/qtwebengine bindist` lets Portage take Qt WebEngine from Gentoo's binary host (built that
+way) instead of compiling Chromium, which takes hours. The cost is no proprietary media codecs. CI sets it.
+
+```sh
+echo 'dev-qt/qtwebengine bindist' >> /etc/portage/package.use/reedman
+```
+
 ## Packages
 
 | Package | What | Kind | Versions |
