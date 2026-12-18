@@ -64,7 +64,7 @@ Install the relevant distro build tools first. All generated binaries go to `out
 ### Debian 13 / Devuan 6
 
 ```sh
-sudo apt install build-essential dpkg-dev debhelper git pkgconf python3 curl libx11-dev libxext-dev libxft-dev \
+sudo apt install build-essential dpkg-dev debhelper git pkgconf python3 curl libx11-dev libxext-dev libxft-dev libxinerama-dev \
   libfontconfig-dev libdbus-1-dev libwraster-dev
 scripts/build-deb.sh
 ```

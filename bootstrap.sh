@@ -79,6 +79,12 @@ case "$family" in
     if (( ! LOCAL )); then
       # The cider selection needs reedmuhn-cider-repo, which build-deb.sh only builds on request.
       has_meta cider && export BUILD_CIDER_REPO=1
+      # Build tools, plus every Build-Depends of the source packages built here (read from their
+      # debian/control files, so the list can't go stale), installed before the build starts.
+      mapfile -t bdeps < <(grep -h '^Build-Depends:' "$HERE"/deb/hosted/*/debian/control 2>/dev/null \
+        | sed 's/^Build-Depends://' | tr ',' '\n' | sed 's/([^)]*)//g; s/|.*//; s/[[:space:]]//g; s/^debhelper-compat$/debhelper/' \
+        | awk 'NF && !s[$0]++')
+      run "${SUDO[@]}" apt-get install -y build-essential dpkg-dev debhelper git pkgconf python3 curl gpg "${bdeps[@]}"
       if (( DRY )); then echo "+ $HERE/scripts/build-deb.sh"
       else OUT_DIR="$OUT" "$HERE/scripts/build-deb.sh"; fi
     fi

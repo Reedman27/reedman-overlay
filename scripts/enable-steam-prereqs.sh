@@ -49,6 +49,8 @@ case "${ID:-}" in
      echo "On Ubuntu and derivatives Steam comes from the 'multiverse' component instead." >&2; exit 1 ;;
 esac
 CODENAME="${CODENAME:-${VERSION_CODENAME:-}}"
+# Devuan testing/unstable report two names here (e.g. "excalibur ceres"); the first is the release.
+CODENAME="${CODENAME%% *}"
 [[ "$CODENAME" =~ ^[a-z0-9]+$ ]] || { echo "Cannot determine the release codename; set CODENAME=trixie (or your release)." >&2; exit 1; }
 if [[ -z "${SKIP_DPKG:-}" ]] && command -v dpkg >/dev/null && [[ "$(dpkg --print-architecture)" != amd64 ]]; then
   echo "WARNING: Steam's installer package is amd64 only; this machine is $(dpkg --print-architecture)." >&2
