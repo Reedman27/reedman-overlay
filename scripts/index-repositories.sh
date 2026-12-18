@@ -29,7 +29,7 @@ if compgen -G "$PUB/deb/pool/main/*.deb" >/dev/null; then
       -o APT::FTPArchive::Release::Architectures="amd64" \
       release "dists/$suite" > "dists/$suite/Release")
     if [[ -n "${GPG_KEY_ID:-}" ]]; then
-      (cd "$PUB/deb/dists/$suite" && gpg --default-key "$GPG_KEY_ID" --clearsign -o InRelease Release && gpg --default-key "$GPG_KEY_ID" -abs -o Release.gpg Release)
+      (cd "$PUB/deb/dists/$suite" && gpg --batch --yes --default-key "$GPG_KEY_ID" --clearsign -o InRelease Release && gpg --batch --yes --default-key "$GPG_KEY_ID" -abs -o Release.gpg Release)
     else
       echo "WARNING: APT metadata for $suite is unsigned; do not publish it as a trusted repository." >&2
     fi
