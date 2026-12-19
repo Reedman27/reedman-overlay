@@ -1,0 +1,88 @@
+name: Publish APT repository (Debian 13 + Devuan 6)
+
+# Builds the .debs with the full ci.yml test run, then indexes, signs and deploys them as an APT repository on
+# GitHub Pages: https://reedman27.github.io/reedman-overlay/deb (suites trixie and excalibur).
+#
+# It lives in its own workflow, not in ci.yml, for two reasons:
+# - ci.yml is also called by update-one.yml. A reusable workflow whose jobs ask for pages/id-token makes
+#   GitHub refuse to start the caller unless it grants them too (auto-update.yml failed with
+#   "startup_failure" because of that).
+# - update-one.yml moves main with GITHUB_TOKEN, and such pushes never start "push" workflows, so
+#   auto-update.yml calls this workflow itself once it has moved main.
+#
+# Needs the APT_GPG_PRIVATE_KEY secret (armored private key, no passphrase) and Pages set to
+# "GitHub Actions"; the github-pages environment only deploys from main.
+on:
+  push:
+    branches: [main]
+    paths:  # everything ci.yml validates, so a push to main is still tested
+      - 'deb/**'
+      - 'chimera/**'
+      - 'meta.json'
+      - 'VERSION'
+      - 'EQUIBOP_*'
+      - '*_REF'
+      - 'scripts/**'
+      - 'arch/**'
+      - 'rpm/**'
+      - 'opensuse/**'
+      - 'void/**'
+      - 'app-metapackages/**'
+      - 'bootstrap.sh'
+      - 'install.sh'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/publish-apt.yml'
+  workflow_dispatch:
+  workflow_call:  # from auto-update.yml, after it moved main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-apt
+  cancel-in-progress: false  # never stop a Pages deployment halfway
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    with:
+      # a push publishes exactly what was pushed; a call from auto-update publishes main as it is now
+      ref: ${{ github.event_name == 'push' && github.sha || 'refs/heads/main' }}
+      upload: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: reedmuhn-debian-packages
+          path: out
+      - name: Index and sign the APT repository
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          [ -n "$APT_GPG_PRIVATE_KEY" ] || { echo "APT_GPG_PRIVATE_KEY secret is not set; refusing to publish an unsigned repository" >&2; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          GPG_KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')"
+          export GPG_KEY_ID DEB_SUITES="trixie excalibur"
+          scripts/index-repositories.sh
+          rm -rf repo/rpm repo/arch repo/void
+          gpg --export "$GPG_KEY_ID" > repo/reedmuhn-archive-keyring.gpg
+          gpg --armor --export "$GPG_KEY_ID" > repo/reedmuhn.asc
+          { echo "### APT repository"; echo; echo "Signing key: \`$GPG_KEY_ID\`"; echo; ls repo/deb/pool/main | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+      - id: deploy
+        uses: actions/deploy-pages@v4

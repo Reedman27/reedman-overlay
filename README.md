@@ -3,7 +3,7 @@
 > **If you are reading this on Forgejo, you cannot commit or do anything here, as these repositories are mirrors. Go to [https://github.com/Reedman27/reedman-overlay](https://github.com/Reedman27/reedman-overlay) instead.**
 
 [![Gentoo CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/gentoo.yml?branch=main&label=Gentoo%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
-[![Debian CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/debian.yml?branch=main&label=Debian%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
+[![Debian CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/publish-apt.yml?branch=main&label=Debian%20CI)](https://github.com/Reedman27/reedman-overlay/actions/workflows/publish-apt.yml)
 [![Chimera CI](https://img.shields.io/github/actions/workflow/status/Reedman27/reedman-overlay/chimera.yml?branch=main&label=Chimera%20CI)](https://github.com/Reedman27/reedman-overlay/actions)
 [![GitHub issues](https://img.shields.io/github/issues/Reedman27/reedman-overlay)](https://github.com/Reedman27/reedman-overlay/issues)
 [![GitHub last commit](https://img.shields.io/github/last-commit/Reedman27/reedman-overlay)](https://github.com/Reedman27/reedman-overlay/commits/main)
@@ -249,7 +249,7 @@ Packages are built from publicly accessible sources. The project does not depend
 |---|---|
 | [Chimera Linux](docs/chimera.md) | cports templates, dependencies, and installation |
 | [Gentoo](docs/gentoo.md) | Overlay setup, package list, and packaging decisions |
-| [Debian / Devuan](docs/debian-devuan.md) | DEB packaging and dependency checks |
+| [Debian / Devuan](docs/debian-devuan.md) | DEB packaging, dependency checks and the signed APT repository (`bootstrap.sh --repo`) |
 | [openSUSE](docs/opensuse.md) | RPM packaging and installation |
 | [CI](docs/ci.md) | Automated workflows, testing coverage, and limitations |
 | [Contributing](CONTRIBUTING.md) | Adding packages, updating recipes, and testing changes |

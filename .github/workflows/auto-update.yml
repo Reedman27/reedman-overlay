@@ -45,3 +45,32 @@ jobs:
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/update-one.yml
     with: { item: rustcord, base: '${{ github.ref_name }}' }
+
+  # update-one.yml moves main with GITHUB_TOKEN, which never starts push workflows, so the APT repository
+  # would not see an automatic update. Republish it here, but only when this run actually moved main.
+  main-moved:
+    needs: rustcord
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      moved: ${{ steps.check.outputs.moved }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: ${{ github.sha }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          now="$(gh api "repos/$GITHUB_REPOSITORY/commits/$BASE" --jq .sha)"
+          echo "main was $START, is $now"
+          echo "moved=$([ "$now" != "$START" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+  publish-apt:
+    needs: main-moved
+    if: ${{ !cancelled() && needs.main-moved.outputs.moved == 'true' && github.ref == 'refs/heads/main' }}
+    permissions:  # only this job may deploy Pages; the update jobs above keep contents: write only
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-apt.yml
+    secrets: inherit

@@ -1,7 +1,7 @@
 # CI: what runs, what it proves, how to run it yourself
 
 All workflows are GitHub Actions on the free `ubuntu-24.04`/`ubuntu-latest` runners. They need no secrets
-beyond the automatic `GITHUB_TOKEN`. Every check that matters is a script in `scripts/`, so you can run the
+beyond the automatic `GITHUB_TOKEN`, except `publish-apt.yml`, which signs with `APT_GPG_PRIVATE_KEY`. Every check that matters is a script in `scripts/`, so you can run the
 same thing on your own machine (Fedora or Debian, with podman or docker; no Gentoo, Chimera or Devuan
 install needed).
 
@@ -10,9 +10,10 @@ install needed).
 | Workflow | Triggers | What it checks |
 | --- | --- | --- |
 | `gentoo.yml` *Gentoo overlay* | push/PR touching a category dir (`*-*/`), `profiles/`, `metadata/`, `meta.json`, `scripts/gen.py`, `scripts/gentoo.sh`; weekly; manual | **qa job:** generated metapackages are current; `pkgcheck scan` of the overlay in a Gentoo container. **build job:** `gentoo.sh deps`: every package and each of its direct dependencies is installable with the setup `docs/gentoo.md` describes; real `emerge` (compile + install) of the pinned `wm-desktop`, `wmvol`, `wmmedia` snapshots; real fetch + Manifest check + install of `equibop-bin`, `cider-bin`, `minecraft-launcher-bin`; `rustcord` only when started by hand with *with_rustcord*. |
-| `ci.yml` *Debian + Devuan + metadata* | push/PR touching the non-Gentoo recipes, `meta.json`, `scripts/` | `meta.json` parses; `bash -n` on the shell scripts and PKGBUILDs; Chimera template checks; `gen.py` output matches what is committed. Then `scripts/test-debian-devuan.sh`: ShellCheck, the offline `.deb` tests, a real Debian 13 build of every package, dependency resolution on Debian and Devuan 6, and a **real install on Devuan** that must not pull in systemd. |
+| `ci.yml` *Debian + Devuan + metadata* | PR touching the non-Gentoo recipes, `meta.json`, `scripts/`; called by `publish-apt.yml` and `update-one.yml` | `meta.json` parses; `bash -n` on the shell scripts and PKGBUILDs; Chimera template checks; `gen.py` output matches what is committed. Then `scripts/test-debian-devuan.sh`: ShellCheck, the offline `.deb` tests, a real Debian 13 build of every package, dependency resolution on Debian and Devuan 6, and a **real install on Devuan** that must not pull in systemd. |
 | `chimera.yml` *Chimera cports* | push/PR touching `chimera/` | upstream checksums, `ruff` and `cbuild lint`, real `cbuild` builds in cbuild's sandbox; `rustcord` on request or when its template changes. |
 | `auto-update.yml` *Auto-update pinned upstreams* | daily; manual | keeps every pin current and merges the update itself once all of the above pass on it; see below. |
+| `publish-apt.yml` *Publish APT repository* | push to `main` touching what `ci.yml` checks; after an auto-update that moved `main`; manual | runs `ci.yml` (upload on), then indexes and signs the `.debs` for `trixie` and `excalibur` and deploys them to GitHub Pages (`/deb`). Separate from `ci.yml` because a reusable workflow that asks for `pages`/`id-token` makes every caller fail to start unless it grants them too, and because `update-one.yml`'s `GITHUB_TOKEN` push to `main` starts no push workflows. |
 | `update-one.yml` | called by `auto-update.yml` | one pin: update, test (`ci.yml`, `gentoo.yml`, `chimera.yml` on that exact commit), fast-forward `main`. |
 
 ## Automatic updates

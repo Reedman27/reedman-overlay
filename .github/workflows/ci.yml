@@ -1,24 +1,8 @@
 name: ReedMuhn CI (Debian + Devuan + metadata)
 
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'deb/**'
-      - 'chimera/**'
-      - 'meta.json'
-      - 'VERSION'
-      - 'EQUIBOP_*'
-      - '*_REF'
-      - 'scripts/**'
-      - 'arch/**'
-      - 'rpm/**'
-      - 'opensuse/**'
-      - 'void/**'
-      - 'app-metapackages/**'
-      - 'bootstrap.sh'
-      - 'install.sh'
-      - '.github/workflows/ci.yml'
+  # Pushes to main run this through publish-apt.yml (validate, build, then publish), so they are not
+  # listed here as well: that would build everything twice.
   pull_request:
     paths:
       - 'deb/**'
@@ -37,12 +21,16 @@ on:
       - 'install.sh'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
-  workflow_call:  # from update-one.yml: test an automatic update before it reaches main
+  workflow_call:  # from update-one.yml (test an update before it reaches main) and publish-apt.yml
     inputs:
       ref:
         description: 'Commit to test'
         type: string
         required: true
+      upload:
+        description: 'Upload the built .debs as the reedmuhn-debian-packages artifact'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,8 +63,8 @@ jobs:
       - name: Build on Debian and test dependency resolution on Debian and Devuan
         run: scripts/test-debian-devuan.sh
 
-      - name: Upload Debian packages (main-branch pushes only)
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      - name: Upload Debian packages (for publish-apt.yml)
+        if: inputs.upload
         uses: actions/upload-artifact@v4
         with:
           name: reedmuhn-debian-packages
@@ -84,42 +72,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Publishes the .debs CI just built as a signed APT repository on GitHub Pages, so Debian 13 and
-  # Devuan 6 install prebuilt packages instead of building them locally. Needs the APT_GPG_PRIVATE_KEY
-  # secret (armored private key, no passphrase) and Pages set to "GitHub Actions" in the repo settings.
-  publish-apt:
-    needs: validate-build
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: reedmuhn-debian-packages
-          path: out
-      - name: Index and sign the APT repository
-        env:
-          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
-        run: |
-          [ -n "$APT_GPG_PRIVATE_KEY" ] || { echo "APT_GPG_PRIVATE_KEY secret is not set; refusing to publish an unsigned repository" >&2; exit 1; }
-          sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils
-          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
-          GPG_KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')"
-          export GPG_KEY_ID DEB_SUITES="trixie excalibur"
-          scripts/index-repositories.sh
-          rm -rf repo/rpm repo/arch repo/void
-          gpg --export "$GPG_KEY_ID" > repo/reedmuhn-archive-keyring.gpg
-          gpg --armor --export "$GPG_KEY_ID" > repo/reedmuhn.asc
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: repo
-      - id: deploy
-        uses: actions/deploy-pages@v4

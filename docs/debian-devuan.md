@@ -6,7 +6,11 @@ The repository uses one combined `ci.yml` workflow for metadata, Chimera templat
 the Debian package build, and Devuan dependency resolution. It builds the package set once
 on Debian and tests those same artifacts on Devuan; it does not build the full package set
 twice. Pinned upstreams (Equibop and the rest) are updated by the daily `auto-update.yml`, which only
-merges an update after this CI has passed on it. Debian package artifacts are retained for 7 days.
+merges an update after this CI has passed on it.
+
+`publish-apt.yml` runs that same CI on every relevant push to `main` (and after each auto-update that
+moved `main`), then signs the `.debs` and deploys them as the APT repository below. The Pages
+deployment only accepts `main`.
 
 The combined CI workflow runs as one GitHub-hosted job. Actual monthly Actions usage still
 depends on build duration and how often matching branches/PRs are updated; GitHub's included
@@ -15,11 +19,45 @@ minutes and storage quotas depend on the account plan.
 
 ## Quick start (users)
 
+Prebuilt packages from the signed APT repository (no build tools, a minute or two):
+
 ```sh
-./bootstrap.sh base wmaker gaming     # pick any of: base desktop wmaker gaming networking development
+./bootstrap.sh --repo base wmaker gaming   # pick any of: base desktop wmaker gaming networking development equibop
 ```
 
-That is the whole thing: it installs the build tools, builds the packages into `out/`, prepares Steam's requirements only if you chose `gaming`, and runs one `apt install`. Everything below is for maintainers and troubleshooting; you never need to run those scripts by hand.
+It downloads the repository key, refuses it unless its fingerprint is
+`5C77 3472 360D 4BB1 5AD8  7BE7 9FA0 461F F689 E731`, adds the source for your release, prepares
+Steam's requirements only if you chose `gaming`, and runs one `apt install`. `cider` and `minecraft`
+are not in the repository; leave out `--repo` for those.
+
+Or build everything yourself from source (installs the build tools, builds into `out/`, then installs):
+
+```sh
+./bootstrap.sh base wmaker gaming
+```
+
+Everything below is for maintainers and troubleshooting; you never need to run those scripts by hand.
+
+## The APT repository
+
+| | |
+|---|---|
+| URL | `https://reedman27.github.io/reedman-overlay/deb` (note the `/deb`) |
+| Suites | `trixie` (Debian 13), `excalibur` (Devuan 6); component `main`; `amd64` |
+| Key | [`reedmuhn-archive-keyring.gpg`](https://reedman27.github.io/reedman-overlay/reedmuhn-archive-keyring.gpg) (also [armored](https://reedman27.github.io/reedman-overlay/reedmuhn.asc)), fingerprint `5C773472360D4BB15AD87BE79FA0461FF689E731` |
+| Packages | the six metapackages except `reedmuhn-cider`, `wm-desktop`, `wmvol`, `wmmedia`, `equibop` |
+
+By hand, instead of `bootstrap.sh --repo` (use `excalibur` on Devuan):
+
+```sh
+sudo curl -fsSLo /usr/share/keyrings/reedmuhn-archive-keyring.gpg https://reedman27.github.io/reedman-overlay/reedmuhn-archive-keyring.gpg
+gpg --show-keys /usr/share/keyrings/reedmuhn-archive-keyring.gpg   # check the fingerprint above
+echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/reedmuhn-archive-keyring.gpg] https://reedman27.github.io/reedman-overlay/deb trixie main' \
+  | sudo tee /etc/apt/sources.list.d/reedmuhn.list
+sudo apt update && sudo apt install reedmuhn-base reedmuhn-wmaker
+```
+
+`reedmuhn-gaming` additionally needs `sudo scripts/enable-steam-prereqs.sh` first (contrib + i386).
 
 
 Supported targets: Debian 13 (Trixie) and Devuan 6 (Excalibur). Packages are `amd64` or architecture-independent only.
@@ -70,13 +108,13 @@ scripts/build-deb.sh                     # builds everything into out/ from GitH
 ./bootstrap.sh --local base desktop wmaker   # or: sudo apt install ./out/reedmuhn-*_all.deb ./out/equibop_*_amd64.deb
 ```
 
-The `.deb` files are also uploaded as a workflow artifact by the GitHub Actions CI. Run `scripts/enable-steam-prereqs.sh` before installing `reedmuhn-gaming`.
+The `.deb` files are also kept for 7 days as the `reedmuhn-debian-packages` artifact of each `publish-apt.yml` run. Run `scripts/enable-steam-prereqs.sh` before installing `reedmuhn-gaming`.
 
 **Devuan must use Devuan's own system repositories.** Do not add Debian's `deb.debian.org` sources to Devuan.
 
 ## Current limitations
 
-- There is no hosted APT repository: build locally or use the GitHub Actions artifact (see `docs/hosting.md` for static hosting on GitHub Pages).
+- The APT repository holds only the newest build of each package (no older versions to downgrade to).
 - `reedmuhn-cider` needs the optional Cider repository package and is not part of the default build.
 - Tailscale and Firefox-family browsers are not part of the metapackages (no suitable Debian package).
 - Hosted source packages track upstream HEAD until `WM_DESKTOP_REF` / `DOCKAPPS_REF` are pinned (`scripts/update-pins.sh`).

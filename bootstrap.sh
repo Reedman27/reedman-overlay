@@ -2,18 +2,22 @@
 # Install selected ReedMuhn metapackages and optional standalone apps.
 # Examples: ./bootstrap.sh base wmaker
 #           ./bootstrap.sh base desktop gaming
-# Debian/Devuan: builds the .debs with scripts/build-deb.sh (unless --local and they are already in out/), then installs.
+# Debian/Devuan: builds the .debs with scripts/build-deb.sh (unless --local and they are already in out/), then installs;
+#                with --repo it installs the prebuilt, signed packages from the ReedMuhn APT repository instead.
 # openSUSE/Fedora: builds the RPMs with opensuse/build.sh (unless --local and they are already in out/), then installs.
 # Chimera: builds the cports templates with chimera/setup.sh and prints the apk install command.
 # Gentoo/Arch/Void: builds or prints the native install steps.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${OUT_DIR:-$HERE/out}"
-DRY=0; LOCAL=0
+DRY=0; LOCAL=0; REPO=0
+# The signed APT repository published by .github/workflows/publish-apt.yml, and its key's fingerprint.
+APT_URL="https://reedman27.github.io/reedman-overlay"
+APT_KEY_FPR="5C773472360D4BB15AD87BE79FA0461FF689E731"
 usage() { cat <<'HELP'
 ReedMuhn bootstrap: pick what you want, it detects your distro and does the rest.
 
-  ./bootstrap.sh [--dry-run] [--local] <selection>...
+  ./bootstrap.sh [--dry-run] [--local | --repo] <selection>...
 
 Selections (combine freely):
   base         zsh, tmux, git, btop, fastfetch ... the command-line basics
@@ -28,16 +32,19 @@ Examples:
   ./bootstrap.sh rustcord              just Rustcord
   ./bootstrap.sh base wmaker           a full Window Maker setup
   ./bootstrap.sh --dry-run base        show what would happen, change nothing
+  ./bootstrap.sh --repo base wmaker    Debian 13 / Devuan 6: prebuilt packages, no build
 
-Options: --dry-run print the steps only; --local reuse packages already built in out/.
+Options: --dry-run print the steps only; --local reuse packages already built in out/;
+         --repo (Debian 13 / Devuan 6) install from the signed ReedMuhn APT repository, no build.
 HELP
 }
 case "${1:-}" in -h|--help|help) usage; exit 0 ;; esac
 while [[ "${1:-}" == --* ]]; do
-  case "$1" in --dry-run) DRY=1 ;; --local) LOCAL=1 ;; *) echo "unknown option: $1" >&2; exit 2 ;; esac
+  case "$1" in --dry-run) DRY=1 ;; --local) LOCAL=1 ;; --repo) REPO=1 ;; *) echo "unknown option: $1" >&2; exit 2 ;; esac
   shift
 done
 [[ $# -gt 0 ]] || { usage >&2; exit 2; }
+(( LOCAL && REPO )) && { echo "--local and --repo exclude each other" >&2; exit 2; }
 METAS=(); APPS=()
 for item in "$@"; do
   case "$item" in
@@ -68,6 +75,7 @@ case "$ids" in
   *) echo "Unsupported distro: ${PRETTY_NAME:-${ID:-unknown}}" >&2; exit 1 ;;
 esac
 echo "Detected ${PRETTY_NAME:-$ID} -> $family"
+(( REPO )) && [[ $family != deb ]] && { echo "--repo is for Debian 13 and Devuan 6 only; drop it to build the packages for ${PRETTY_NAME:-$ID}." >&2; exit 2; }
 
 case "$family" in
   deb)
@@ -75,6 +83,43 @@ case "$family" in
       echo "Rustcord has no .deb yet. Build it from source (needs Rust and the Qt6 WebEngine dev packages):" >&2
       echo "  git clone https://github.com/Reedman27/rustcord && cd rustcord && cargo build --release -p rustcord-qt" >&2
       (( ${#METAS[@]} > 0 || ${#APPS[@]} > 1 )) || exit 1
+    fi
+    if (( REPO )); then
+      suite="${VERSION_CODENAME%% *}"
+      case "${ID:-}:$suite" in
+        debian:trixie|devuan:excalibur) ;;
+        *) echo "The ReedMuhn APT repository has packages for Debian 13 (trixie) and Devuan 6 (excalibur) only, not ${PRETTY_NAME:-$ID}. Drop --repo to build locally." >&2; exit 1 ;;
+      esac
+      for m in "${METAS[@]}"; do
+        [[ $m == cider ]] && { echo "cider is not in the APT repository (it needs the optional Cider repository package). Build it without --repo." >&2; exit 1; }
+      done
+      for a in "${APPS[@]}"; do
+        case "$a" in
+          equibop-bin|rustcord) ;;
+          *) echo "$a is not in the APT repository. Build it without --repo." >&2; exit 1 ;;
+        esac
+      done
+      run "${SUDO[@]}" apt-get install -y ca-certificates curl gpg
+      keyring=/usr/share/keyrings/reedmuhn-archive-keyring.gpg
+      if (( DRY )); then echo "+ curl -fsSL $APT_URL/reedmuhn-archive-keyring.gpg (check fingerprint $APT_KEY_FPR) > $keyring"
+      else
+        tmpkey="$(mktemp)"; trap 'rm -f "$tmpkey"' EXIT
+        curl -fsSL "$APT_URL/reedmuhn-archive-keyring.gpg" -o "$tmpkey"
+        fpr="$(gpg --show-keys --with-colons "$tmpkey" 2>/dev/null | awk -F: '/^fpr/ {print $10; exit}')"
+        [[ $fpr == "$APT_KEY_FPR" ]] || { echo "The downloaded APT key has fingerprint '${fpr:-none}', expected $APT_KEY_FPR. Not installing it." >&2; exit 1; }
+        "${SUDO[@]}" install -m 0644 "$tmpkey" "$keyring"
+      fi
+      line="deb [arch=amd64 signed-by=$keyring] $APT_URL/deb $suite main"
+      if (( DRY )); then echo "+ echo '$line' > /etc/apt/sources.list.d/reedmuhn.list"
+      else printf '%s\n' "$line" | "${SUDO[@]}" tee /etc/apt/sources.list.d/reedmuhn.list >/dev/null; fi
+      if has_meta gaming; then run "${SUDO[@]}" "$HERE/scripts/enable-steam-prereqs.sh"; fi
+      run "${SUDO[@]}" apt-get update
+      pk=()
+      for m in "${METAS[@]}"; do pk+=("reedmuhn-$m"); done
+      has_app equibop-bin && pk+=(equibop)
+      (( ${#pk[@]} )) || exit 1  # only rustcord was asked for; the message above says how to build it
+      run "${SUDO[@]}" apt-get install -y "${pk[@]}"
+      exit 0
     fi
     if (( ! LOCAL )); then
       # The cider selection needs reedmuhn-cider-repo, which build-deb.sh only builds on request.
