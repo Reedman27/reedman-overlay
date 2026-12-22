@@ -243,14 +243,18 @@ case "$family" in
       esac
     done
     pk=()
-    for m in "${METAS[@]}"; do pk+=("reedmuhn-$m"); done
-    pk=("${pk[@]/reedmuhn-cider/}")
+    for m in "${METAS[@]}"; do
+      [[ $m == cider ]] || { pk+=("reedmuhn-$m"); continue; }
+      echo "cider is a glibc/Electron binary and is not offered on Chimera." >&2
+    done
     has_meta wmaker && pk+=(windowmaker wm-desktop wmvol wmmedia sxhkd)
     has_app rustcord && pk+=(rustcord)
+    (( ${#pk[@]} )) || exit 1  # only cider was asked for: setup.sh without packages would build the whole default desktop
     pk=($(printf '%s\n' "${pk[@]}" | awk 'NF && !s[$0]++'))
     run "$HERE/chimera/setup.sh" "${pk[@]}"
     # Xorg input driver, seat/session services, ~/.xinitrc, a terminal and a working menu
-    has_meta wmaker && run "$HERE/chimera/desktop-setup.sh"
+    # (if, not &&: this is the last command, so a false test would become the script's exit status)
+    if has_meta wmaker; then run "$HERE/chimera/desktop-setup.sh"; fi
     ;;
   alpine)
     echo "Alpine: only the generated musl metapackages are meaningful here; Window Maker, Cider and Equibop are not packaged for Alpine by this repository."

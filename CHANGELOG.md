@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Chimera: `bootstrap.sh cider` silently dropped Cider and then built the whole default desktop; it now says that Cider is not offered there and stops. Selections without `wmaker` no longer exit with status 1 after succeeding.
 - Debian/Devuan: signed APT repository on GitHub Pages (`https://reedman27.github.io/reedman-overlay/deb`, suites `trixie` and `excalibur`), published by the new `publish-apt.yml`. `bootstrap.sh --repo` installs from it (checks the key fingerprint, adds the source, enables Steam prerequisites for `gaming`). Docs list the repository and the manual setup.
 - CI: fixed the daily auto-update, which failed with `startup_failure` since the APT publishing landed in `ci.yml` (its `pages`/`id-token` permissions were demanded of every caller). Publishing moved to `publish-apt.yml`; `ci.yml` no longer runs on push (main pushes go through `publish-apt.yml`, so nothing is built twice) and uploads its `.debs` only when asked. `auto-update.yml` republishes after it moved `main`, since `GITHUB_TOKEN` pushes start no workflows.
 - Automatic updates: the new daily `auto-update.yml` keeps all six pins current (Equibop, Cider, Minecraft launcher, wm-desktop, dockapps, Rustcord) through `scripts/auto-update.sh`, runs the Debian/Devuan, Gentoo and Chimera CI on each update and fast-forwards `main` only when all of it passes. Replaces the weekly `update-equibop.yml` and `update-rustcord.yml`, whose pull requests waited for a manual merge.
