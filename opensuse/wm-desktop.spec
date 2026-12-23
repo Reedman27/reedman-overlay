@@ -4,8 +4,8 @@
 # Build with:  opensuse/build.sh wm-desktop
 # build.sh clones the repository, so it also works with a private fork, and passes
 # `commit` and `snapdate` below. Without them the pinned snapshot here is used.
-%{!?commit:%global commit bce39edb71a5314e8a49eea4ad4ebb93f0ef9dcc}
-%{!?snapdate:%global snapdate 20261222}
+%{!?commit:%global commit 66586a92b113fcf536a154607240f687072fbb67}
+%{!?snapdate:%global snapdate 20261223}
 %global shortcommit %(echo %{commit} | cut -c1-7)
 
 # libwraster (shipped by Window Maker): exact gradients and PNG/XPM notification icons.
