@@ -1,8 +1,8 @@
 # Media-control dockapp for Window Maker (from Reedman27/dockapps-collection).
 # Plain C. Builds on openSUSE (Tumbleweed, Leap) and Fedora.
 # Build with:  opensuse/build.sh wmmedia   (build.sh clones the repo and passes `commit`)
-%{!?commit:%global commit ed148e4c906e610e27bf6e41aa8c0a24f4e4cf61}
-%{!?snapdate:%global snapdate 20261222}
+%{!?commit:%global commit 08fac6fde57f94018a200b0d57405e60e38b94b8}
+%{!?snapdate:%global snapdate 20261223}
 %global shortcommit %(echo %{commit} | cut -c1-7)
 
 Name:           wmmedia

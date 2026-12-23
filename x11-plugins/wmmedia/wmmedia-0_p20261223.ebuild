@@ -14,7 +14,7 @@ if [[ ${PV} == 9999 ]]; then
 	EGIT_CHECKOUT_DIR="${WORKDIR}/${P}"
 	S="${WORKDIR}/${P}/${PN}"
 else
-	DOCKAPPS_COMMIT="ed148e4c906e610e27bf6e41aa8c0a24f4e4cf61"
+	DOCKAPPS_COMMIT="08fac6fde57f94018a200b0d57405e60e38b94b8"
 	SRC_URI="https://github.com/Reedman27/dockapps-collection/archive/${DOCKAPPS_COMMIT}.tar.gz -> dockapps-collection-${DOCKAPPS_COMMIT}.gh.tar.gz"
 	S="${WORKDIR}/dockapps-collection-${DOCKAPPS_COMMIT}/${PN}"
 	KEYWORDS="~amd64"
